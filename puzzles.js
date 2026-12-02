@@ -10,7 +10,7 @@ window.PUZZLES = [
     when: "Fall 2026",
     clip: "clips/gull-lake-docks.mp4",
     poster: "clips/gull-lake-docks.jpg",
-    youtube: "",
+    youtube: "https://www.youtube.com/watch?v=lF9Y0HjyGKU",
     pieces: 24,
     shape: "jigsaw"
   }
