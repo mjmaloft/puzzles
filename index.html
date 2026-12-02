@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJM Aloft Puzzles</title>
+<meta name="description" content="Drone flights over Minnesota lakes, turned into jigsaw puzzles where every piece keeps playing. From the MJM Aloft YouTube channel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a family puzzle shelf
+   IDEA: the box lids on a game-night shelf, each lid a drone flight
+   PICTURE: the newest flight as a lid with its jigsaw cuts drawn on
+   COLOUR and TYPE: deep plum felt, coral accent, sky-blue focus; Fredoka titles, Nunito body
+   LAYOUT: lid and title together, then the shelf of lids, then make-your-own, then the channel */
+:root{color-scheme:dark;--bg:#1d1829;--panel:#2a2340;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
+.logo{font:600 22px/1 Fredoka,sans-serif;color:var(--ink);text-decoration:none}.logo span{color:var(--acc)}
+nav .sp{flex:1}
+.btn{font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:rgba(255,255,255,.35)}
+.go{background:var(--acc);color:#2a1206;border-color:transparent}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(16px,4vw,48px) 0 clamp(36px,5vw,64px)}
+h1{font:600 clamp(40px,6vw,64px)/1.02 Fredoka,sans-serif;margin:0 0 16px;text-wrap:balance}
+h1 em{font-style:normal}
+.lede{color:var(--mute);max-width:34em;margin:0 0 24px;font-size:18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.lid{position:relative;display:block;border-radius:22px;overflow:hidden;background:#15111f;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px var(--line);text-decoration:none;color:var(--ink);aspect-ratio:4/3}
+.lid img,.lid video,.lid canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lid canvas{pointer-events:none;transition:opacity .4s}
+.lid:hover canvas{opacity:.35}
+.tag{position:absolute;left:14px;bottom:14px;right:14px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.tag b{font:600 22px/1.1 Fredoka,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.tag small{display:block;font:600 14px Nunito,sans-serif;color:#e9e2ff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.chip{background:var(--acc);color:#2a1206;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap;font-size:15px}
+.band{padding:clamp(32px,5vw,64px) 0;border-top:1px solid var(--line)}
+h2{font:600 clamp(28px,4vw,38px)/1.08 Fredoka,sans-serif;margin:0 0 8px}
+.band>.wrap>p{color:var(--mute);margin:0 0 24px;max-width:40em}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.shelf .lid{aspect-ratio:3/4}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin:0 0 26px;padding:0;list-style:none}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps b{display:block;font:600 20px/1.2 Fredoka,sans-serif;margin-bottom:4px}
+.steps span{color:var(--mute)}
+footer{padding:32px 0 48px;color:var(--mute);border-top:1px solid var(--line);font-size:15px}
+.empty{color:var(--mute)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lid{order:-1}}
+@media(prefers-reduced-motion:reduce){.lid canvas{transition:none}}
+</style></head><body>
+<div class="wrap">
+  <nav><a class="logo" href="index.html">MJM Aloft <span>Puzzles</span></a><span class="sp"></span><a class="btn" id="chan" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">YouTube channel</a></nav>
+  <section class="hero">
+    <div>
+      <h1>Solve the flight. <em>Every piece keeps moving.</em></h1>
+      <p class="lede">Each MJM Aloft drone flight over Minnesota's lakes becomes a jigsaw puzzle made from the video itself. Drag the pieces together and watch the scene come back to life, one piece at a time.</p>
+      <div class="acts"><a class="btn go" id="playNew" href="play.html">Play the newest puzzle</a><a class="btn" href="play.html">Make one from your photo</a></div>
+    </div>
+    <a class="lid" id="feat" href="play.html" aria-label="Play the newest puzzle"></a>
+  </section>
+</div>
+<section class="band"><div class="wrap">
+  <h2>All the puzzles</h2>
+  <p>A new puzzle comes with each new flight. Choose 12 pieces for a quick one or 300 for a long evening.</p>
+  <div class="shelf" id="shelf"></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Make a puzzle from your own photo or clip</h2>
+  <p>It works on phones, tablets and computers. Your files stay on your device and are never uploaded.</p>
+  <ol class="steps">
+    <li><b>Pick a photo or video</b><span>A phone picture, a drone still, or a short clip.</span></li>
+    <li><b>Choose your pieces</b><span>12 to 300 pieces, cut as jigsaw, rectangles or squares.</span></li>
+    <li><b>Solve it</b><span>Pieces snap together and video pieces keep playing as you go.</span></li>
+  </ol>
+  <a class="btn go" href="play.html">Make my puzzle</a>
+</div></section>
+<footer><div class="wrap">Puzzles from the <a id="chan2" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">MJM Aloft</a> YouTube channel, exploring Minnesota (and beyond) from above.</div></footer>
+<script src="puzzles.js"></script>
+<script>
+{
+const list=Array.isArray(window.PUZZLES)?window.PUZZLES:[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href=p=>'play.html#'+encodeURIComponent(p.id);
+if(/^https:\/\//.test(window.CHANNEL_URL||'')){for(const id of['chan','chan2'])document.getElementById(id).href=window.CHANNEL_URL}
+const lid=(p,big)=>(big&&/\.(mp4|webm)$/i.test(p.clip)?`<video src="${esc(p.clip)}" poster="${esc(p.poster)}" autoplay muted loop playsinline aria-hidden="true"></video>`:`<img src="${esc(p.poster)}" alt="" loading="${big?'eager':'lazy'}">`)+`<canvas aria-hidden="true"></canvas><span class="tag"><span><b>${esc(p.title)}</b><small>${esc([p.place,p.when].filter(Boolean).join(' · '))}</small></span><span class="chip">Play</span></span>`;
+const feat=document.getElementById('feat'),shelf=document.getElementById('shelf');
+if(list.length){const p=list[0];feat.href=href(p);feat.innerHTML=lid(p,true);feat.setAttribute('aria-label','Play '+p.title);document.getElementById('playNew').href=href(p);
+  shelf.innerHTML=list.map(p=>`<a class="lid" href="${esc(href(p))}" aria-label="Play ${esc(p.title)}">${lid(p,false)}</a>`).join('')}
+else{feat.hidden=true;shelf.innerHTML='<p class="empty">The first puzzle is on its way.</p>'}
+/* jigsaw cuts drawn over each lid */
+const TAB=[[.30,0],[.45,.05],[.40,.10],[.30,.20],[.40,.26],[.50,.26],[.60,.26],[.70,.20],[.60,.10],[.55,.05],[.70,0],[1,0]];
+function cuts(c){const r=c.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;const d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const cols=Math.max(3,Math.round(W/110)),rows=Math.max(3,Math.round(H/110)),cw=W/cols,ch=H/rows,S=Math.min(cw,ch);
+  let seed=cols*31+rows*7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const line=(ax,ay,ux,uy,L)=>{const s=rnd()<.5?1:-1,nx=uy,ny=ux,pt=(t,h)=>{const a=L/2+(t-.5)*S;return[ax+ux*a+nx*h*S*s,ay+uy*a+ny*h*S*s]};
+    g.moveTo(ax,ay);g.lineTo(...pt(0,0));for(let i=0;i<TAB.length;i+=3)g.bezierCurveTo(...pt(...TAB[i]),...pt(...TAB[i+1]),...pt(...TAB[i+2]));g.lineTo(ax+ux*L,ay+uy*L)};
+  g.beginPath();for(let y=1;y<rows;y++)for(let x=0;x<cols;x++)line(x*cw,y*ch,1,0,cw);for(let x=1;x<cols;x++)for(let y=0;y<rows;y++)line(x*cw,y*ch,0,1,ch);
+  g.lineWidth=1.6;g.strokeStyle='rgba(0,0,0,.45)';g.stroke();g.translate(-.8,-.8);g.strokeStyle='rgba(255,255,255,.55)';g.stroke()}
+const ro=new ResizeObserver(es=>{for(const e of es)cuts(e.target)});
+document.querySelectorAll('.lid canvas').forEach(c=>ro.observe(c));
+}
+</script>
+</body></html>

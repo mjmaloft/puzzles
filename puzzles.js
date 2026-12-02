@@ -1,0 +1,18 @@
+// MJM Aloft puzzle list. Add one entry per puzzle; newest first.
+// id: short name used in the link (letters, numbers, hyphens), e.g. play.html#gull-lake-docks
+// clip: an H.264 MP4 (or a JPG/PNG) in the clips folder. poster: a still used on the gallery card.
+// youtube: link to the full flight on YouTube (leave "" to hide the button).
+window.PUZZLES = [
+  {
+    id: "gull-lake-docks",
+    title: "Gull Lake docks in fall color",
+    place: "Gull Lake, MN",
+    when: "Fall 2026",
+    clip: "clips/gull-lake-docks.mp4",
+    poster: "clips/gull-lake-docks.jpg",
+    youtube: "",
+    pieces: 24,
+    shape: "jigsaw"
+  }
+];
+window.CHANNEL_URL = "https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA";

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJM Aloft Puzzle</title>
+<meta name="description" content="Solve a drone flight from MJM Aloft as a jigsaw puzzle where every piece keeps playing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and playful, family game night
+   IDEA: a felt puzzle mat on the table, the box lid set up beside it
+   PICTURE: the live puzzle board itself, filling the screen
+   COLOUR and TYPE: deep plum felt, coral accent, sky-blue focus; Fredoka titles, Nunito body
+   LAYOUT: thin top bar, full-bleed board, setup as a card laid on the mat */
+:root{color-scheme:dark;--bg:#1d1829;--panel:#2f2747;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px max(2vw,10px);border-bottom:1px solid var(--line);background:#181322}
+h1{font:600 22px/1.05 Fredoka,sans-serif;margin:0}
+h1 a{color:inherit;text-decoration:none}h1 span{color:var(--acc)}
+#stats{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+button,.btn{font:700 15px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{border-color:rgba(255,255,255,.32)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.drop:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+button[aria-pressed=true]{background:#4a3d70;border-color:var(--sky)}
+.go{background:var(--acc);color:#2a1206;border-color:transparent;font-size:17px;padding:0 24px}
+#bRec.on{background:#c8323b;border-color:transparent}
+main{position:relative;flex:1}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(14,10,22,.6);overflow:auto}
+.overlay[hidden]{display:none}
+.card{width:min(600px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.45);margin:auto}
+.card h2{font:600 32px/1.05 Fredoka,sans-serif;margin:0 0 8px;text-wrap:balance}
+.card p{margin:0 0 14px;color:var(--mute)}
+.drop{display:block;border:2px dashed rgba(255,255,255,.25);border-radius:16px;padding:10px;text-align:center;cursor:pointer;position:relative}
+.drop.over{border-color:var(--acc);background:rgba(255,122,89,.08)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#preview{position:relative;aspect-ratio:16/10;background:#15111f;border-radius:10px;overflow:hidden;margin-bottom:8px}
+#preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.small{font-size:14px;color:var(--mute)}
+.lbl{font-weight:700;margin:16px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.lbl output{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.row .sp{flex:1}
+#err{color:#ffb4a3;font-weight:700}#err:empty,#note:empty{display:none}
+#yt[hidden]{display:none}
+#vhold{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+.win{background:none;place-items:end center;pointer-events:none}
+.win .card{pointer-events:auto;text-align:center;width:min(460px,100%);margin:0 auto 8px}
+.win .row{justify-content:center;margin-top:8px}
+#recBox .row{justify-content:center}
+@media(max-width:600px){h1{font-size:19px}button,.btn{padding:0 11px;font-size:14px}.card h2{font-size:26px}}
+</style></head><body>
+<header>
+  <h1><a href="index.html">MJM Aloft <span>Puzzles</span></a></h1>
+  <div id="stats" hidden></div>
+  <div class="tools" id="tools" hidden>
+    <button id="bHint" aria-pressed="true" title="Show a faint picture on the board">Hint</button>
+    <button id="bScatter" title="Spread loose pieces out again">Scatter</button>
+    <button id="bFit" title="Zoom to fit the table">Fit</button>
+    <button id="bSound" aria-pressed="false" hidden>Sound</button>
+    <button id="bRec" title="Record your solve as a vertical video">Record</button>
+    <button id="bNew">New puzzle</button>
+  </div>
+</header>
+<main>
+  <canvas id="board" aria-label="Puzzle board"></canvas>
+  <div class="overlay" id="setup">
+    <div class="card">
+      <h2 id="setupTitle">Turn a photo or clip into a puzzle</h2>
+      <p id="setupText">Use a phone photo, a drone video, or a short clip. With video, every piece keeps playing as you solve. Your own files stay on your device and are never uploaded.</p>
+      <label class="drop" id="drop"><div id="preview"></div><span id="fname" class="small">Tap or drop a photo or video</span><input type="file" id="file" accept="image/*,video/*"></label>
+      <div id="err" role="alert"></div>
+      <div id="vidopts" hidden>
+        <div class="lbl">Video</div>
+        <div class="seg" id="mode"><button data-v="move" aria-pressed="true">Moving pieces</button><button data-v="still" aria-pressed="false">Still frame</button></div>
+        <div id="stillopts" hidden><div class="lbl"><label for="rFrame">Pick the frame</label><output id="oFrame"></output></div><input type="range" id="rFrame" min="0" step="0.03" value="0"></div>
+        <div id="moveopts">
+          <div class="lbl"><label for="rStart">Loop starts at</label><output id="oStart"></output></div><input type="range" id="rStart" min="0" step="0.1" value="0">
+          <div class="lbl"><label for="rEnd">Loop ends at</label><output id="oEnd"></output></div><input type="range" id="rEnd" min="0" step="0.1" value="0">
+        </div>
+      </div>
+      <div class="lbl">Pieces <output id="oGrid"></output></div>
+      <div class="seg" id="count"></div>
+      <div class="lbl">Piece shape</div>
+      <div class="seg" id="shape"><button data-v="jigsaw">Jigsaw</button><button data-v="rect">Rectangles</button><button data-v="square">Squares</button></div>
+      <div class="row"><button id="bCancel" hidden>Back to puzzle</button><a class="btn" id="yt" hidden target="_blank" rel="noopener">Watch the flight</a><span class="sp"></span><button id="bStartRec" title="Lays the table out tall and records your solve for a Short">Play &amp; record</button><button class="go" id="bStart">Start puzzle</button></div>
+      <p id="note" class="small" role="status" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+  <div class="overlay win" id="win" hidden><div class="card"><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
+  <div class="overlay" id="recBox" hidden><div class="card" style="text-align:center"><h2>Your recording is ready</h2><p id="recTxt"></p><div class="row"><button id="bRecClose">Close</button><a class="btn go" id="recLink">Save video</a></div></div></div>
+</main>
+<div id="vhold"></div>
+<script src="puzzles.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('board'),ctx=cv.getContext('2d'),hctx=document.createElement('canvas').getContext('2d');
+const COUNTS=[12,24,48,100,150,200,300];
+const TAB=[[0,0],[.30,0],[.45,.05],[.40,.10],[.30,.20],[.40,.26],[.50,.26],[.60,.26],[.70,.20],[.60,.10],[.55,.05],[.70,0],[1,0]];
+const D=[[-1,0],[1,0],[0,-1],[0,1]];
+const LIST=Array.isArray(window.PUZZLES)?window.PUZZLES:[];
+const RW=1080,RH=1920,RTOP=250,RBOT=210;
+const st={count:'24',shape:'jigsaw',mode:'move',start:0,end:0};
+let src=null,game=null,view={s:1,x:0,y:0},dirty=true,dpr=1,hint=true,drag=null,pan=null,pinch=null,lastSec=-1,cur=null,rec=null;
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+const fmtT=s=>(+s).toFixed(1)+'s';
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+
+function mark(el,v){for(const b of el.children)b.setAttribute('aria-pressed',String(b.dataset.v==v))}
+function seg(el,key,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;mark(el,st[key]);fn()})}
+$('count').innerHTML=COUNTS.map(n=>`<button data-v="${n}">${n}</button>`).join('');
+seg($('count'),'count',info);seg($('shape'),'shape',info);seg($('mode'),'mode',modeUI);
+
+function grid(){const a=src.w/src.h,n=+st.count;const rows=Math.max(2,Math.round(Math.sqrt(n/a)));return{cols:Math.max(2,Math.round(n/rows)),rows}}
+function info(){mark($('count'),st.count);mark($('shape'),st.shape);if(!src)return;const g=grid();$('oGrid').textContent=`${g.cols} × ${g.rows} = ${g.cols*g.rows}`}
+function labels(){$('oFrame').textContent=fmtT($('rFrame').value);$('oStart').textContent=fmtT(st.start);$('oEnd').textContent=fmtT(st.end)}
+function modeUI(){mark($('mode'),st.mode);const still=st.mode==='still';$('stillopts').hidden=!still;$('moveopts').hidden=still;
+  if(src&&src.kind==='video'&&still){src.el.pause();src.el.currentTime=+$('rFrame').value}labels()}
+function showPreview(){if(src)$('preview').replaceChildren(src.kind==='video'?src.el:src.el)}
+
+function setSource(s,name){
+  if(src&&src.kind==='video'&&(!game||game.v!==src.el))src.el.pause();
+  src=s;$('err').textContent='';showPreview();
+  if(s.kind==='video'){
+    let d=s.el.duration;if(!isFinite(d)||d<=0)d=10;
+    for(const r of['rFrame','rStart','rEnd'])$(r).max=d.toFixed(2);
+    st.start=0;st.end=d;$('rStart').value=0;$('rEnd').value=d;$('rFrame').value=0;$('vidopts').hidden=false;modeUI();
+  }else $('vidopts').hidden=true;
+  $('fname').textContent=name+' · tap or drop to use your own instead';info();
+}
+function loadURL(url,isVid,name,done){
+  $('err').textContent='';$('fname').textContent='Opening '+name+'…';
+  if(isVid){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.onloadedmetadata=()=>{v.onloadedmetadata=null;setSource({kind:'video',el:v,w:v.videoWidth,h:v.videoHeight},name);done&&done()};
+    v.onerror=()=>{$('err').textContent="This video can't play in your browser. Try exporting it as an H.264 MP4 (many drones and iPhones record HEVC/H.265 by default).";$('fname').textContent='Tap or drop a photo or video'};
+    v.src=url;v.load();
+  }else{const im=new Image();im.alt=name;
+    im.onload=()=>{setSource({kind:'image',el:im,w:im.naturalWidth,h:im.naturalHeight},name);done&&done()};
+    im.onerror=()=>{$('err').textContent="That picture didn't open in this browser. Try a JPG or PNG.";$('fname').textContent='Tap or drop a photo or video'};
+    im.src=url}
+}
+function loadFile(f){if(!f)return;cur=null;setCard();loadURL(URL.createObjectURL(f),f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/i.test(f.name),f.name)}
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('rFrame').oninput=e=>{if(src&&src.kind==='video')src.el.currentTime=+e.target.value;labels()};
+$('rStart').oninput=e=>{st.start=Math.max(0,Math.min(+e.target.value,st.end-.5));e.target.value=st.start;if(src)src.el.currentTime=st.start;labels()};
+$('rEnd').oninput=e=>{st.end=Math.max(+e.target.value,st.start+.5);e.target.value=st.end;labels()};
+
+function setCard(){
+  const yt=cur?safeUrl(cur.youtube):'';
+  for(const id of['yt','yt2']){$(id).hidden=!yt;if(yt)$(id).href=yt}
+  if(cur){$('setupTitle').textContent=cur.title||'MJM Aloft puzzle';$('setupText').textContent=[cur.place,cur.when].filter(Boolean).join(' · ')+(cur.place||cur.when?'. ':'')+'Every piece keeps playing as you solve. Pick your pieces and shape, then start.'}
+  else{$('setupTitle').textContent='Turn a photo or clip into a puzzle';$('setupText').textContent='Use a phone photo, a drone video, or a short clip. With video, every piece keeps playing as you solve. Your own files stay on your device and are never uploaded.'}
+  document.title=cur&&cur.title?cur.title+' · MJM Aloft Puzzle':'MJM Aloft Puzzle';
+}
+function openPuzzle(p){
+  cur=p;setCard();
+  st.count=String(COUNTS.includes(+p.pieces)?+p.pieces:24);st.shape=['jigsaw','rect','square'].includes(p.shape)?p.shape:'jigsaw';st.mode='move';
+  info();openSetup();
+  loadURL(p.clip,/\.(mp4|m4v|webm|mov)$/i.test(p.clip),p.title||'Puzzle');
+}
+
+function edge(ax,ay,bx,by,straight,S){
+  if(straight)return[[ax,ay],[ax,ay],[bx,by],[bx,by]];
+  const L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=uy,ny=ux;
+  const sg=Math.random()<.5?1:-1,sc=S*(.88+Math.random()*.2),off=(Math.random()-.5)*.12*S;
+  const p=TAB.map(([t,h])=>{const a=L/2+off+(t-.5)*sc,q=h*sc*sg;return[ax+ux*a+nx*q,ay+uy*a+ny*q]});
+  return[[ax,ay],[ax,ay],p[0],p[0],...p.slice(1),p[12],[bx,by],[bx,by]];
+}
+
+function startGame(forRec){
+  if(!src)return;
+  stopRec(true);
+  if(game&&game.v&&game.v!==src.el)game.v.pause();
+  let s=src,v=null;
+  if(s.kind==='video'){
+    if(st.mode==='still'){s.el.pause();const c=document.createElement('canvas');c.width=s.w;c.height=s.h;c.getContext('2d').drawImage(s.el,0,0,s.w,s.h);s={kind:'image',el:c,w:s.w,h:s.h}}
+    else{v=s.el;$('vhold').append(v)}
+  }
+  const{cols,rows}=grid(),shape=st.shape,crop={x:0,y:0,w:s.w,h:s.h};
+  if(shape==='square'){const a=cols/rows;if(s.w/s.h>a){crop.w=s.h*a;crop.x=(s.w-crop.w)/2}else{crop.h=s.w/a;crop.y=(s.h-crop.h)/2}}
+  const PW=1200,PH=PW*crop.h/crop.w,cw=PW/cols,ch=PH/rows,S=Math.min(cw,ch),pad=shape==='jigsaw'?S*.32:0;
+  const k=Math.min(crop.w,v?1600:2400)/PW;
+  const fc=document.createElement('canvas');fc.width=Math.ceil((PW+2*pad)*k);fc.height=Math.ceil((PH+2*pad)*k);const fx=fc.getContext('2d');
+  const paint=()=>fx.drawImage(v||s.el,crop.x,crop.y,crop.w,crop.h,pad*k,pad*k,PW*k,PH*k);
+  const H=[],V=[],jig=shape==='jigsaw';
+  for(let r=0;r<=rows;r++){H[r]=[];for(let c=0;c<cols;c++)H[r][c]=edge(c*cw,r*ch,(c+1)*cw,r*ch,!jig||r===0||r===rows,S)}
+  for(let r=0;r<rows;r++){V[r]=[];for(let c=0;c<=cols;c++)V[r][c]=edge(c*cw,r*ch,c*cw,(r+1)*ch,!jig||c===0||c===cols,S)}
+  const piecePath=(r,c)=>{const x0=c*cw,y0=r*ch,p=new Path2D(),es=[H[r][c],V[r][c+1],[...H[r+1][c]].reverse(),[...V[r][c]].reverse()];
+    p.moveTo(es[0][0][0]-x0,es[0][0][1]-y0);
+    for(const e of es)for(let j=1;j<e.length;j+=3)p.bezierCurveTo(e[j][0]-x0,e[j][1]-y0,e[j+1][0]-x0,e[j+1][1]-y0,e[j+2][0]-x0,e[j+2][1]-y0);
+    p.closePath();return p};
+  const bb=cv.getBoundingClientRect();
+  let ca=forRec?(RW-40)/(RH-RTOP-RBOT):bb.width/Math.max(1,bb.height);ca=Math.min(3,Math.max(.35,ca));
+  let th=Math.sqrt((forRec?2.6:3.4)*PW*PH/ca),tw=th*ca;
+  if(tw<PW*1.25){tw=PW*1.25;th=tw/ca}if(th<PH*1.25){th=PH*1.25;tw=th*ca}
+  const slotsFor=(tw,th)=>{const ox=(tw-PW)/2,oy=(th-PH)/2,m=pad+6,sx=cw*.82+pad,sy=ch*.82+pad,out=[];
+    for(let y=m;y<=th-ch-m;y+=sy)for(let x=m;x<=tw-cw-m;x+=sx)if(x+cw+pad<ox-4||x-pad>ox+PW+4||y+ch+pad<oy-4||y-pad>oy+PH+4)out.push([x,y]);return out};
+  for(let i=0;i<14&&slotsFor(tw,th).length<cols*rows*.9;i++){tw*=1.07;th*=1.07}
+  const ox=(tw-PW)/2,oy=(th-PH)/2,pieces=[],slots=slotsFor(tw,th);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p={r,c,path:piecePath(r,c),hx:ox+c*cw,hy:oy+r*ch,x:0,y:0,locked:false};p.g={pieces:[p],locked:false};pieces.push(p)}
+  game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||''};
+  if(!v||v.readyState>=2)paint();
+  scatter();fit();
+  $('setup').hidden=true;$('win').hidden=true;$('tools').hidden=false;$('stats').hidden=false;
+  $('bSound').hidden=!v;if(v)$('bSound').setAttribute('aria-pressed',String(!v.muted));
+  lastSec=-1;stats();dirty=true;
+  if(forRec)startRec();
+}
+
+function scatter(){
+  const g=game;if(!g||g.done)return;const singles=[],rest=[],sl=g.slots.slice().sort(()=>Math.random()-.5),j=()=>(Math.random()-.5)*g.S*.25;
+  let n=0;
+  for(const p of g.order){if(p.g.pieces.length>1){rest.push(p);continue}
+    const s=sl.length?sl[n++%sl.length]:[Math.random()*(g.tw-g.cw),Math.random()*(g.th-g.ch)];
+    p.x=Math.max(0,Math.min(g.tw-g.cw,s[0]+j()));p.y=Math.max(0,Math.min(g.th-g.ch,s[1]+j()));singles.splice(Math.floor(Math.random()*(singles.length+1)),0,p)}
+  g.order=singles.concat(rest);dirty=true;
+}
+function resize(){const b=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(b.width*dpr));cv.height=Math.max(1,Math.round(b.height*dpr));if(game)fit();dirty=true}
+function fit(){const b=cv.getBoundingClientRect(),g=game,s=Math.min(b.width/g.tw,b.height/g.th);view={s,x:(b.width-g.tw*s)/2,y:(b.height-g.th*s)/2};dirty=true}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+function stats(){const g=game;if(!g)return;const t=g.t0?((g.done?g.t1:performance.now())-g.t0)/1000:0;
+  $('stats').textContent=`${g.lockedN} / ${g.pieces.length} placed · ${fmt(t)}`}
+
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(game)drawTo(ctx,view,dpr)}
+function drawTo(C,V,px){
+  const g=game;C.setTransform(px*V.s,0,0,px*V.s,px*V.x,px*V.y);
+  const lw=1/V.s,P=g.pad,k=g.k,now=performance.now();
+  C.fillStyle='#2a2340';C.beginPath();C.roundRect?C.roundRect(0,0,g.tw,g.th,28):C.rect(0,0,g.tw,g.th);C.fill();
+  C.fillStyle='#15111f';C.fillRect(g.ox,g.oy,g.PW,g.PH);
+  if(g.done)C.drawImage(g.fc,P*k,P*k,g.PW*k,g.PH*k,g.ox,g.oy,g.PW,g.PH);
+  else{
+    if(hint){C.globalAlpha=.2;C.drawImage(g.fc,P*k,P*k,g.PW*k,g.PH*k,g.ox,g.oy,g.PW,g.PH);C.globalAlpha=1}
+    if(g.lockedN){
+      if(!g.noAdd){C.save();C.translate(g.ox,g.oy);C.clip(g.locked);C.drawImage(g.fc,0,0,(g.PW+2*P)*k,(g.PH+2*P)*k,-P,-P,g.PW+2*P,g.PH+2*P);C.restore()}
+      else for(const p of g.pieces)if(p.locked)img(C,p);
+    }
+  }
+  C.strokeStyle='rgba(255,255,255,.2)';C.lineWidth=2*lw;C.strokeRect(g.ox,g.oy,g.PW,g.PH);
+  const dg=drag?drag.g:null;
+  for(const p of g.order)if(p.g!==dg)piece(C,p,lw);
+  if(dg){for(const p of dg.pieces){C.save();C.translate(p.x,p.y);C.shadowColor='rgba(0,0,0,.55)';C.shadowBlur=22*px*V.s;C.shadowOffsetY=10*px*V.s;C.fillStyle='#000';C.fill(p.path);C.restore()}
+    for(const p of dg.pieces)piece(C,p,lw)}
+  for(const f of g.flashes){const a=1-(now-f.t)/500;if(a<=0)continue;C.globalAlpha=a;C.strokeStyle='#ff7a59';C.lineWidth=4*lw;
+    for(const p of f.ps){C.save();C.translate(p.x,p.y);C.stroke(p.path);C.restore()}C.globalAlpha=1}
+}
+function img(C,p){const g=game,P=g.pad,k=g.k;C.save();C.translate(p.x,p.y);C.clip(p.path);
+  C.drawImage(g.fc,p.c*g.cw*k,p.r*g.ch*k,(g.cw+2*P)*k,(g.ch+2*P)*k,-P,-P,g.cw+2*P,g.ch+2*P);C.restore()}
+function piece(C,p,lw){img(C,p);C.save();C.translate(p.x,p.y);C.lineWidth=1.5*lw;C.strokeStyle='rgba(0,0,0,.55)';C.stroke(p.path);
+  C.translate(-.9*lw,-.9*lw);C.strokeStyle='rgba(255,255,255,.3)';C.stroke(p.path);C.restore()}
+
+const at=(r,c)=>r>=0&&c>=0&&r<game.rows&&c<game.cols?game.pieces[r*game.cols+c]:null;
+const shift=(g,dx,dy)=>{for(const p of g.pieces){p.x+=dx;p.y+=dy}};
+const flash=ps=>game.flashes.push({ps:ps.slice(),t:performance.now()});
+function pick(w){const g=game;
+  for(let i=g.order.length-1;i>=0;i--){const p=g.order[i],lx=w.x-p.x,ly=w.y-p.y;
+    if(lx<-g.pad||ly<-g.pad||lx>g.cw+g.pad||ly>g.ch+g.pad)continue;if(hctx.isPointInPath(p.path,lx,ly))return p}
+  for(let i=g.order.length-1;i>=0;i--){const p=g.order[i],lx=w.x-p.x,ly=w.y-p.y;if(lx>=0&&ly>=0&&lx<=g.cw&&ly<=g.ch)return p}
+  return null}
+function drop(g){
+  const G=game,th=G.S*.3;let changed=true,merged=false;
+  while(changed&&!g.locked){changed=false;const p0=g.pieces[0];
+    if(Math.hypot(p0.x-p0.hx,p0.y-p0.hy)<th){shift(g,p0.hx-p0.x,p0.hy-p0.y);lock(g);break}
+    outer:for(const p of g.pieces)for(const[dr,dc]of D){const q=at(p.r+dr,p.c+dc);if(!q||q.g===g)continue;
+      const dx=q.x-(p.x+dc*G.cw),dy=q.y-(p.y+dr*G.ch);
+      if(Math.hypot(dx,dy)<th){shift(g,dx,dy);
+        if(q.g.locked)lock(g);
+        else{const t=q.g;for(const r of g.pieces){r.g=t;t.pieces.push(r)}g=t;G.order=G.order.filter(o=>o.g!==t).concat(t.pieces);changed=true;merged=true}
+        break outer}}
+  }
+  if(merged&&!g.locked)flash(g.pieces);dirty=true;
+}
+function lock(g){const G=game;g.locked=true;
+  for(const p of g.pieces){p.x=p.hx;p.y=p.hy;p.locked=true;
+    if(!G.noAdd)try{G.locked.addPath(p.path,new DOMMatrix([1,0,0,1,p.c*G.cw,p.r*G.ch]))}catch(e){G.noAdd=true}}
+  G.lockedN+=g.pieces.length;G.order=G.order.filter(o=>!o.locked);flash(g.pieces);stats();
+  if(G.lockedN===G.pieces.length){G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();
+    $('winTxt').textContent=`${G.pieces.length} pieces in ${fmt((G.t1-G.t0)/1000)}.`+(G.v?' The clip keeps playing, so enjoy the view.':'');
+    if(rec){rec.endAt=performance.now()+4000}else $('win').hidden=false}}
+
+const ptrs=new Map();
+const pos=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+const toW=q=>({x:(q.x-view.x)/view.s,y:(q.y-view.y)/view.s});
+const clampS=s=>{const b=cv.getBoundingClientRect(),f=Math.min(b.width/game.tw,b.height/game.th);return Math.min(f*8,Math.max(f*.6,s))};
+cv.addEventListener('pointerdown',e=>{if(!game)return;cv.setPointerCapture(e.pointerId);const q=pos(e);ptrs.set(e.pointerId,q);
+  if(ptrs.size===2){if(drag){const g=drag.g;drag=null;drop(g)}pan=null;const[a,b]=[...ptrs.values()];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:view.s,w:toW({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};return}
+  if(ptrs.size>2)return;
+  const w=toW(q),p=game.done?null:pick(w);
+  if(p){drag={g:p.g,id:e.pointerId,w};if(!game.t0)game.t0=performance.now();game.order=game.order.filter(o=>o.g!==p.g).concat(p.g.pieces);cv.style.cursor='grabbing'}
+  else pan={id:e.pointerId,q,vx:view.x,vy:view.y};
+  dirty=true});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const q=pos(e);ptrs.set(e.pointerId,q);
+  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},s=clampS(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);
+    view={s,x:m.x-pinch.w.x*s,y:m.y-pinch.w.y*s};dirty=true;return}
+  if(drag&&drag.id===e.pointerId){const w=toW(q);shift(drag.g,w.x-drag.w.x,w.y-drag.w.y);drag.w=w;dirty=true}
+  else if(pan&&pan.id===e.pointerId){view.x=pan.vx+q.x-pan.q.x;view.y=pan.vy+q.y-pan.q.y;dirty=true}});
+const up=e=>{if(!ptrs.delete(e.pointerId))return;
+  if(drag&&drag.id===e.pointerId){const g=drag.g;drag=null;drop(g);cv.style.cursor=''}
+  if(pan&&pan.id===e.pointerId)pan=null;if(ptrs.size<2)pinch=null;dirty=true};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{if(!game)return;e.preventDefault();const q=pos(e),w=toW(q),s=clampS(view.s*Math.exp(-e.deltaY*.0015));
+  view={s,x:q.x-w.x*s,y:q.y-w.y*s};dirty=true},{passive:false});
+
+/* recording: a tall 1080x1920 picture of the table, made for Shorts */
+const rc=document.createElement('canvas');rc.width=RW;rc.height=RH;const rx=rc.getContext('2d');
+function fitText(C,t,max,size){let s=size;do{C.font=`600 ${s}px Fredoka, Montserrat, sans-serif`;s-=2}while(C.measureText(t).width>max&&s>24)}
+function recFrame(){
+  const g=game,C=rx;C.setTransform(1,0,0,1,0,0);C.fillStyle='#1d1829';C.fillRect(0,0,RW,RH);
+  const ah=RH-RTOP-RBOT,aw=RW-40,s=Math.min(aw/g.tw,ah/g.th);
+  drawTo(C,{s,x:(RW-g.tw*s)/2,y:RTOP+(ah-g.th*s)/2},1);
+  C.setTransform(1,0,0,1,0,0);C.textAlign='center';C.textBaseline='alphabetic';
+  C.fillStyle='#ff7a59';C.font='600 44px Fredoka, Montserrat, sans-serif';C.fillText('MJM Aloft puzzle',RW/2,110);
+  C.fillStyle='#f6f1ff';fitText(C,g.title||'Can you solve it?',RW-80,66);C.fillText(g.title||'Can you solve it?',RW/2,190);
+  const t=g.t0?((g.done?g.t1:performance.now())-g.t0)/1000:0;
+  C.fillStyle=g.done?'#ff7a59':'#f6f1ff';C.font='600 60px Fredoka, Montserrat, sans-serif';
+  C.fillText(g.done?'Solved in '+fmt(t):`${g.lockedN} / ${g.pieces.length} pieces · ${fmt(t)}`,RW/2,RH-110);
+}
+function startRec(){
+  if(rec||!game)return;
+  if(!window.MediaRecorder||!rc.captureStream){$('note').textContent='Recording isn’t supported in this browser. Try Chrome or Edge on a computer.';return}
+  const type=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  recFrame();
+  let mr;try{mr=new MediaRecorder(rc.captureStream(30),type?{mimeType:type,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6})}catch(e){$('note').textContent='Recording couldn’t start in this browser.';return}
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const r={mr,t0:performance.now(),endAt:0,discard:false};
+  mr.onstop=()=>{if(r.discard)return;const blob=new Blob(chunks,{type:mr.mimeType||type||'video/webm'}),ext=/mp4/.test(blob.type)?'mp4':'webm';
+    const a=$('recLink');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(blob);
+    a.download=`MJM_Aloft_Puzzle_${(cur&&cur.id)||'solve'}.${ext}`;
+    $('recTxt').textContent=`A ${fmt((performance.now()-r.t0)/1000)} vertical video (${(blob.size/1048576).toFixed(1)} MB, ${ext.toUpperCase()}). Speed it up in your editor for a Short.`;
+    $('recBox').hidden=false;if(game&&game.done)$('win').hidden=false};
+  mr.start(1000);rec=r;$('bRec').classList.add('on');
+}
+function stopRec(discard){const r=rec;if(!r)return;rec=null;r.discard=!!discard;try{r.mr.stop()}catch(e){}$('bRec').classList.remove('on');$('bRec').textContent='Record'}
+$('bRec').onclick=()=>rec?stopRec(false):startRec();
+$('bRecClose').onclick=()=>{$('recBox').hidden=true};
+
+function openSetup(){$('win').hidden=true;$('setup').hidden=false;$('bCancel').hidden=!game;showPreview()}
+$('bStart').onclick=()=>startGame(false);$('bStartRec').onclick=()=>startGame(true);
+$('bCancel').onclick=()=>{$('setup').hidden=true;if(game&&game.done)$('win').hidden=false};
+$('bNew').onclick=openSetup;
+$('bAgain').onclick=()=>startGame(false);
+$('bHint').onclick=e=>{hint=!hint;e.currentTarget.setAttribute('aria-pressed',String(hint));dirty=true};
+$('bScatter').onclick=scatter;$('bFit').onclick=()=>game&&fit();
+$('bSound').onclick=e=>{const v=game&&game.v;if(!v)return;v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});e.currentTarget.setAttribute('aria-pressed',String(!v.muted))};
+
+function loopCheck(v,a,b){if(v.seeking)return;if(v.ended||v.currentTime>=b-.05||v.currentTime<a-.25)v.currentTime=a;if(v.paused)v.play().catch(()=>{})}
+function tick(){requestAnimationFrame(tick);if(window.PZ_OFFLINE)return;
+  const open=!$('setup').hidden,now=performance.now();
+  if(open&&src&&src.kind==='video'&&st.mode==='move')loopCheck(src.el,st.start,st.end);
+  const G=game;
+  if(G){
+    if(G.v&&!(open&&src&&src.el===G.v))loopCheck(G.v,G.start,G.end);
+    if(G.v&&G.v.readyState>=2){G.paint();dirty=true}
+    if(G.flashes.length){G.flashes=G.flashes.filter(f=>now-f.t<500);dirty=true}
+    const sec=G.t0&&!G.done?Math.floor((now-G.t0)/1000):-2;if(sec!==lastSec){lastSec=sec;stats()}
+    if(rec){recFrame();$('bRec').textContent='Stop ● '+fmt((now-rec.t0)/1000);if(rec.endAt&&now>rec.endAt)stopRec(false)}
+  }
+  if(dirty){dirty=false;draw()}}
+
+function route(){
+  const id=decodeURIComponent(location.hash.slice(1));
+  const p=LIST.find(x=>x.id===id);
+  if(p)openPuzzle(p);else{cur=null;setCard();if(!src)openSetup()}
+}
+window.addEventListener('hashchange',route);
+if(/[?&]autosolve/.test(location.search))window.PZ={game:()=>game,drop,startGame,openPuzzle,list:LIST,recFrame,rc,stopRec};
+resize();route();requestAnimationFrame(tick);
+}
+</script>
+</body></html>
