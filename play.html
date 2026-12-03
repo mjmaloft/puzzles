@@ -55,7 +55,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
 #vhold{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
 .win{background:none;place-items:end center;pointer-events:none}
 .win .card{pointer-events:auto;text-align:center;width:min(460px,100%);margin:0 auto 8px}
-.win .row{justify-content:center;margin-top:8px}
+.win .row{justify-content:center;margin-top:8px}.win .row+.row{margin-top:8px}
 #recBox .row{justify-content:center}
 @media(max-width:600px){h1{font-size:19px}button,.btn{padding:0 11px;font-size:14px}.card h2{font-size:26px}}
 </style></head><body>
@@ -96,9 +96,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
       <p id="note" class="small" role="status" style="margin:10px 0 0"></p>
     </div>
   </div>
-  <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
+  <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bDlPhoto">Download photo</button><button id="bDlKeep">Download keepsake</button></div><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
   <div class="overlay" id="recBox" hidden><div class="card" style="text-align:center"><h2>Your recording is ready</h2><p id="recTxt"></p><div class="row"><button id="bRecClose">Close</button><a class="btn go" id="recLink">Save video</a></div></div></div>
-  <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bAgain2">Play again</button></div>
+  <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bMiniDl">Download</button><button id="bAgain2">Play again</button></div>
 </main>
 <div id="vhold"></div>
 <script src="puzzles.js"></script>
@@ -213,7 +213,7 @@ function startGame(forRec){
   for(let i=0;i<14&&slotsFor(tw,th).length<cols*rows*.9;i++){tw*=1.07;th*=1.07}
   const ox=(tw-PW)/2,oy=(th-PH)/2,pieces=[],slots=slotsFor(tw,th);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p={r,c,path:piecePath(r,c),hx:ox+c*cw,hy:oy+r*ch,x:0,y:0,locked:false};p.g={pieces:[p],locked:false};pieces.push(p)}
-  game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||''};
+  game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle'};
   if(!v||v.readyState>=2)paint();
   scatter();fit();
   $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
@@ -358,6 +358,33 @@ function miniWin(){clearTimeout(winT);if($('win').hidden&&!$('winMini').hidden)r
 function hideWin(){clearTimeout(winT);$('win').hidden=true;$('winMini').hidden=true}
 $('bWinX').onclick=miniWin;$('bAgain2').onclick=()=>{hideWin();startGame(false)};
 cv.addEventListener('pointerdown',()=>{if(!$('win').hidden)miniWin()},true);
+function showCard(){clearTimeout(winT);$('winMini').hidden=true;$('win').hidden=false}
+$('bMiniDl').onclick=showCard;
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function solvedCanvas(){
+  const g=game;let el=g.srcEl,cr=g.crop;
+  if(g.print){try{const im=await loadImg(g.print),fx=im.naturalWidth/g.sw,fy=im.naturalHeight/g.sh;el=im;cr={x:cr.x*fx,y:cr.y*fy,w:cr.w*fx,h:cr.h*fy}}catch(e){}}
+  const sc=Math.min(1,6000/cr.w),W=Math.round(cr.w*sc),H=Math.round(cr.h*sc),c=document.createElement('canvas');c.width=W;c.height=H;
+  c.getContext('2d').drawImage(el,cr.x,cr.y,cr.w,cr.h,0,0,W,H);return c}
+async function keepsakeCanvas(){
+  const g=game,img=await solvedCanvas(),W=img.width,H=img.height,band=Math.round(Math.max(W,H)*0.1),c=document.createElement('canvas');
+  c.width=W;c.height=H+band;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const k=W/g.PW,lw=Math.max(W,H)/1100/k;x.save();x.scale(k,k);x.lineJoin='round';
+  for(const p of g.pieces){x.save();x.translate(p.c*g.cw,p.r*g.ch);x.lineWidth=lw*1.6;x.strokeStyle='rgba(0,0,0,.35)';x.stroke(p.path);x.translate(-lw*.6,-lw*.6);x.lineWidth=lw;x.strokeStyle='rgba(255,255,255,.45)';x.stroke(p.path);x.restore()}
+  x.restore();
+  x.fillStyle='#1d1829';x.fillRect(0,H,W,band);
+  const pad=band*.32,t=g.t0?(g.t1-g.t0)/1000:0,date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  x.textBaseline='alphabetic';x.textAlign='right';x.fillStyle='#ff7a59';x.font=`600 ${band*.26}px Fredoka, Montserrat, sans-serif`;x.fillText('MJM Aloft Puzzles',W-pad,H+band*.47);
+  const rw=x.measureText('MJM Aloft Puzzles').width;x.fillStyle='#bdb2da';x.font=`600 ${band*.14}px Nunito, sans-serif`;x.fillText('mcknightmike-create.github.io/mjm-aloft-puzzles',W-pad,H+band*.75);
+  const rw2=Math.max(rw,x.measureText('mcknightmike-create.github.io/mjm-aloft-puzzles').width),avail=W-rw2-pad*3;
+  x.textAlign='left';x.fillStyle='#f6f1ff';const title=g.title||'My puzzle';let fs=band*.3;do{x.font=`600 ${fs}px Fredoka, Montserrat, sans-serif`;fs-=2}while(x.measureText(title).width>avail&&fs>10);x.fillText(title,pad,H+band*.47);
+  const line=[g.place,'Solved in '+fmt(t),g.pieces.length+' pieces',date].filter(Boolean).join('  ·  ');fs=band*.17;do{x.font=`600 ${fs}px Nunito, sans-serif`;fs-=1}while(x.measureText(line).width>avail&&fs>8);x.fillStyle='#bdb2da';x.fillText(line,pad,H+band*.75);
+  return c}
+function saveCanvas(c,name){return new Promise(ok=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);ok()},'image/jpeg',.93))}
+async function dl(btn,make,suffix){if(!game||!game.done)return;clearTimeout(winT);const t=btn.textContent;btn.textContent='Preparing…';btn.disabled=true;
+  try{await saveCanvas(await make(),`MJM_Aloft_${game.pid}_${suffix}.jpg`)}catch(e){$('winTxt').textContent='Sorry, the download didn’t work in this browser.'}btn.textContent=t;btn.disabled=false}
+$('bDlPhoto').onclick=e=>dl(e.currentTarget,solvedCanvas,'photo');
+$('bDlKeep').onclick=e=>dl(e.currentTarget,keepsakeCanvas,'keepsake');
 $('bStart').onclick=()=>startGame(false);$('bStartRec').onclick=()=>startGame(true);
 $('bCancel').onclick=()=>{$('setup').hidden=true;if(game&&game.done)miniWin()};
 $('bNew').onclick=openSetup;

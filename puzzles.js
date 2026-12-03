@@ -1,6 +1,7 @@
 // MJM Aloft puzzle list. Add one entry per puzzle; newest first.
 // id: short name used in the link (letters, numbers, hyphens), e.g. play.html#gull-lake-docks
 // clip: an H.264 MP4 (or a JPG/PNG) in the clips folder. poster: a still used on the gallery card.
+// print: optional full-quality still (same framing as the clip) used for the Download buttons.
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
@@ -10,6 +11,7 @@ window.PUZZLES = [
     when: "October 4, 2026",
     clip: "clips/big-sandy-island.mp4",
     poster: "clips/big-sandy-island.jpg",
+    print: "clips/big-sandy-island-print.jpg",
     youtube: "https://www.youtube.com/watch?v=iY0dgdWRUXs",
     pieces: 48,
     shape: "jigsaw"
