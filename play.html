@@ -48,6 +48,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
 .row .sp{flex:1}
 #err{color:#ffb4a3;font-weight:700}#err:empty,#note:empty{display:none}
 #yt[hidden]{display:none}
+.win .card{position:relative}
+.x{position:absolute;top:8px;right:8px;min-height:40px;width:40px;padding:0;font-size:22px;line-height:1}
+.mini{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(40,32,62,.94);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;font-weight:700;z-index:3;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 20px)}
+.mini[hidden]{display:none}.mini button{min-height:38px;border-radius:999px}
 #vhold{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
 .win{background:none;place-items:end center;pointer-events:none}
 .win .card{pointer-events:auto;text-align:center;width:min(460px,100%);margin:0 auto 8px}
@@ -92,8 +96,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
       <p id="note" class="small" role="status" style="margin:10px 0 0"></p>
     </div>
   </div>
-  <div class="overlay win" id="win" hidden><div class="card"><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
+  <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
   <div class="overlay" id="recBox" hidden><div class="card" style="text-align:center"><h2>Your recording is ready</h2><p id="recTxt"></p><div class="row"><button id="bRecClose">Close</button><a class="btn go" id="recLink">Save video</a></div></div></div>
+  <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bAgain2">Play again</button></div>
 </main>
 <div id="vhold"></div>
 <script src="puzzles.js"></script>
@@ -211,7 +216,7 @@ function startGame(forRec){
   game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||''};
   if(!v||v.readyState>=2)paint();
   scatter();fit();
-  $('setup').hidden=true;$('win').hidden=true;$('tools').hidden=false;$('stats').hidden=false;
+  $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
   $('bSound').hidden=!v;if(v)$('bSound').setAttribute('aria-pressed',String(!v.muted));
   lastSec=-1;stats();dirty=true;
   if(forRec)startRec();
@@ -286,7 +291,7 @@ function lock(g){const G=game;g.locked=true;
   G.lockedN+=g.pieces.length;G.order=G.order.filter(o=>!o.locked);flash(g.pieces);stats();
   if(G.lockedN===G.pieces.length){G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();
     $('winTxt').textContent=`${G.pieces.length} pieces in ${fmt((G.t1-G.t0)/1000)}.`+(G.v?' The clip keeps playing, so enjoy the view.':'');
-    if(rec){rec.endAt=performance.now()+4000}else $('win').hidden=false}}
+    if(rec){rec.endAt=performance.now()+4000}else showWin()}}
 
 const ptrs=new Map();
 const pos=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
@@ -338,16 +343,23 @@ function startRec(){
     const a=$('recLink');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(blob);
     a.download=`MJM_Aloft_Puzzle_${(cur&&cur.id)||'solve'}.${ext}`;
     $('recTxt').textContent=`A ${fmt((performance.now()-r.t0)/1000)} vertical video (${(blob.size/1048576).toFixed(1)} MB, ${ext.toUpperCase()}). Speed it up in your editor for a Short.`;
-    $('recBox').hidden=false;if(game&&game.done)$('win').hidden=false};
+    $('recBox').hidden=false;if(game&&game.done)showWin()};
   mr.start(1000);rec=r;$('bRec').classList.add('on');
 }
 function stopRec(discard){const r=rec;if(!r)return;rec=null;r.discard=!!discard;try{r.mr.stop()}catch(e){}$('bRec').classList.remove('on');$('bRec').textContent='Record'}
 $('bRec').onclick=()=>rec?stopRec(false):startRec();
 $('bRecClose').onclick=()=>{$('recBox').hidden=true};
 
-function openSetup(){$('win').hidden=true;$('setup').hidden=false;$('bCancel').hidden=!game;showPreview()}
+function openSetup(){hideWin();$('setup').hidden=false;$('bCancel').hidden=!game;showPreview()}
+let winT=0;
+function zoomBoard(){const b=cv.getBoundingClientRect(),g=game;if(!g)return;const s=Math.min(b.width/(g.PW*1.06),b.height/(g.PH*1.06));view={s,x:b.width/2-(g.ox+g.PW/2)*s,y:b.height/2-(g.oy+g.PH/2)*s};dirty=true}
+function showWin(){zoomBoard();clearTimeout(winT);$('winMini').hidden=true;$('win').hidden=false;winT=setTimeout(miniWin,5000)}
+function miniWin(){clearTimeout(winT);if($('win').hidden&&!$('winMini').hidden)return;$('win').hidden=true;if(game&&game.done){$('miniTxt').textContent='\u2713 Solved: '+$('stats').textContent.replace(/^\d+ \/ (\d+) placed/,'$1 pieces');$('winMini').hidden=false}}
+function hideWin(){clearTimeout(winT);$('win').hidden=true;$('winMini').hidden=true}
+$('bWinX').onclick=miniWin;$('bAgain2').onclick=()=>{hideWin();startGame(false)};
+cv.addEventListener('pointerdown',()=>{if(!$('win').hidden)miniWin()},true);
 $('bStart').onclick=()=>startGame(false);$('bStartRec').onclick=()=>startGame(true);
-$('bCancel').onclick=()=>{$('setup').hidden=true;if(game&&game.done)$('win').hidden=false};
+$('bCancel').onclick=()=>{$('setup').hidden=true;if(game&&game.done)miniWin()};
 $('bNew').onclick=openSetup;
 $('bAgain').onclick=()=>startGame(false);
 $('bHint').onclick=e=>{hint=!hint;e.currentTarget.setAttribute('aria-pressed',String(hint));dirty=true};
