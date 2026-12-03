@@ -4,6 +4,17 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "big-sandy-island",
+    title: "Big Sandy Lake island in fall color",
+    place: "Big Sandy Lake, MN",
+    when: "October 4, 2026",
+    clip: "clips/big-sandy-island.mp4",
+    poster: "clips/big-sandy-island.jpg",
+    youtube: "https://www.youtube.com/watch?v=iY0dgdWRUXs",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "gull-lake-docks",
     title: "Gull Lake docks in fall color",
     place: "Gull Lake, MN",
