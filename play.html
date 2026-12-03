@@ -375,8 +375,8 @@ async function keepsakeCanvas(){
   x.fillStyle='#1d1829';x.fillRect(0,H,W,band);
   const pad=band*.32,t=g.t0?(g.t1-g.t0)/1000:0,date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   x.textBaseline='alphabetic';x.textAlign='right';x.fillStyle='#ff7a59';x.font=`600 ${band*.26}px Fredoka, Montserrat, sans-serif`;x.fillText('MJM Aloft Puzzles',W-pad,H+band*.47);
-  const rw=x.measureText('MJM Aloft Puzzles').width;x.fillStyle='#bdb2da';x.font=`600 ${band*.14}px Nunito, sans-serif`;x.fillText('mcknightmike-create.github.io/mjm-aloft-puzzles',W-pad,H+band*.75);
-  const rw2=Math.max(rw,x.measureText('mcknightmike-create.github.io/mjm-aloft-puzzles').width),avail=W-rw2-pad*3;
+  const rw=x.measureText('MJM Aloft Puzzles').width;x.fillStyle='#bdb2da';x.font=`600 ${band*.14}px Nunito, sans-serif`;x.fillText('mjmaloft.github.io/puzzles',W-pad,H+band*.75);
+  const rw2=Math.max(rw,x.measureText('mjmaloft.github.io/puzzles').width),avail=W-rw2-pad*3;
   x.textAlign='left';x.fillStyle='#f6f1ff';const title=g.title||'My puzzle';let fs=band*.3;do{x.font=`600 ${fs}px Fredoka, Montserrat, sans-serif`;fs-=2}while(x.measureText(title).width>avail&&fs>10);x.fillText(title,pad,H+band*.47);
   const line=[g.place,'Solved in '+fmt(t),g.pieces.length+' pieces',date].filter(Boolean).join('  ·  ');fs=band*.17;do{x.font=`600 ${fs}px Nunito, sans-serif`;fs-=1}while(x.measureText(line).width>avail&&fs>8);x.fillStyle='#bdb2da';x.fillText(line,pad,H+band*.75);
   return c}
