@@ -213,7 +213,7 @@ function startGame(forRec){
   for(let i=0;i<14&&slotsFor(tw,th).length<cols*rows*.9;i++){tw*=1.07;th*=1.07}
   const ox=(tw-PW)/2,oy=(th-PH)/2,pieces=[],slots=slotsFor(tw,th);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p={r,c,path:piecePath(r,c),hx:ox+c*cw,hy:oy+r*ch,x:0,y:0,locked:false};p.g={pieces:[p],locked:false};pieces.push(p)}
-  game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle'};
+  game={v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle',brand:!!cur};
   if(!v||v.readyState>=2)paint();
   scatter();fit();
   $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
@@ -238,6 +238,7 @@ function stats(){const g=game;if(!g)return;const t=g.t0?((g.done?g.t1:performanc
   $('stats').textContent=`${g.lockedN} / ${g.pieces.length} placed · ${fmt(t)}`}
 
 function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(game)drawTo(ctx,view,dpr)}
+function stamp(C,x,y,w,h){if(!MARK.complete||!MARK.naturalWidth)return;const sz=Math.min(w,h)*.085,m=sz*.35;C.save();C.globalAlpha=.6;C.shadowColor='rgba(0,0,0,.45)';C.shadowBlur=sz*.12;C.drawImage(MARK,x+w-sz-m,y+h-sz-m,sz,sz);C.restore()}
 function drawTo(C,V,px){
   const g=game;C.setTransform(px*V.s,0,0,px*V.s,px*V.x,px*V.y);
   const lw=1/V.s,P=g.pad,k=g.k,now=performance.now();
@@ -258,6 +259,7 @@ function drawTo(C,V,px){
     for(const p of dg.pieces)piece(C,p,lw)}
   for(const f of g.flashes){const a=1-(now-f.t)/500;if(a<=0)continue;C.globalAlpha=a;C.strokeStyle='#ff7a59';C.lineWidth=4*lw;
     for(const p of f.ps){C.save();C.translate(p.x,p.y);C.stroke(p.path);C.restore()}C.globalAlpha=1}
+  if(g.brand)stamp(C,g.ox,g.oy,g.PW,g.PH);
 }
 function img(C,p){const g=game,P=g.pad,k=g.k;C.save();C.translate(p.x,p.y);C.clip(p.path);
   C.drawImage(g.fc,p.c*g.cw*k,p.r*g.ch*k,(g.cw+2*P)*k,(g.ch+2*P)*k,-P,-P,g.cw+2*P,g.ch+2*P);C.restore()}
@@ -360,12 +362,13 @@ $('bWinX').onclick=miniWin;$('bAgain2').onclick=()=>{hideWin();startGame(false)}
 cv.addEventListener('pointerdown',()=>{if(!$('win').hidden)miniWin()},true);
 function showCard(){clearTimeout(winT);$('winMini').hidden=true;$('win').hidden=false}
 $('bMiniDl').onclick=showCard;
+const MARK=new Image();MARK.onload=()=>{dirty=true};MARK.src='clips/mjm-aloft-mark.png';
 const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 async function solvedCanvas(){
   const g=game;let el=g.srcEl,cr=g.crop;
   if(g.print){try{const im=await loadImg(g.print),fx=im.naturalWidth/g.sw,fy=im.naturalHeight/g.sh;el=im;cr={x:cr.x*fx,y:cr.y*fy,w:cr.w*fx,h:cr.h*fy}}catch(e){}}
   const sc=Math.min(1,6000/cr.w),W=Math.round(cr.w*sc),H=Math.round(cr.h*sc),c=document.createElement('canvas');c.width=W;c.height=H;
-  c.getContext('2d').drawImage(el,cr.x,cr.y,cr.w,cr.h,0,0,W,H);return c}
+  const x=c.getContext('2d');x.drawImage(el,cr.x,cr.y,cr.w,cr.h,0,0,W,H);if(g.brand)stamp(x,0,0,W,H);return c}
 async function keepsakeCanvas(){
   const g=game,img=await solvedCanvas(),W=img.width,H=img.height,band=Math.round(Math.max(W,H)*0.1),c=document.createElement('canvas');
   c.width=W;c.height=H+band;const x=c.getContext('2d');x.drawImage(img,0,0);

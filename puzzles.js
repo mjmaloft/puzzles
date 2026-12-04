@@ -5,6 +5,18 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "baxter-sunset",
+    title: "A beautiful sunset over the lake",
+    place: "Baxter, MN",
+    when: "October 22, 2026",
+    clip: "clips/baxter-sunset.mp4",
+    poster: "clips/baxter-sunset.jpg",
+    print: "clips/baxter-sunset-print.jpg",
+    youtube: "",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "big-sandy-island",
     title: "Big Sandy Lake island in fall color",
     place: "Big Sandy Lake, MN",
