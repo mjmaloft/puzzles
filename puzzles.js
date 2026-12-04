@@ -12,7 +12,7 @@ window.PUZZLES = [
     clip: "clips/baxter-sunset.mp4",
     poster: "clips/baxter-sunset.jpg",
     print: "clips/baxter-sunset-print.jpg",
-    youtube: "",
+    youtube: "https://www.youtube.com/watch?v=yr03YxiMLbc",
     pieces: 48,
     shape: "jigsaw"
   },
