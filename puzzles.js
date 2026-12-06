@@ -5,6 +5,30 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "december-oaks",
+    title: "Last oak leaves of the year (still photo)",
+    place: "Baxter, MN",
+    when: "December 6, 2026",
+    clip: "clips/december-oaks.jpg",
+    poster: "clips/december-oaks-card.jpg",
+    print: "clips/december-oaks-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=QLL0e4f16NI",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "rising-orbit",
+    title: "A rising orbit on a December morning",
+    place: "Baxter, MN",
+    when: "December 6, 2026",
+    clip: "clips/rising-orbit.mp4",
+    poster: "clips/rising-orbit.jpg",
+    print: "clips/rising-orbit-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=QLL0e4f16NI",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "baxter-sunset",
     title: "A beautiful sunset over the lake",
     place: "Baxter, MN",
