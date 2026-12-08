@@ -5,6 +5,30 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "winter-arrives-ep1",
+    title: "Winter Arrives, Episode 1: first ice on the lake",
+    place: "Baxter, MN",
+    when: "December 7, 2026",
+    clip: "clips/winter-arrives-ep1.mp4",
+    poster: "clips/winter-arrives-ep1.jpg",
+    print: "clips/winter-arrives-ep1-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=juKWNm7WFL4",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "winter-arrives-ep1-still",
+    title: "Winter Arrives, Episode 1 (still photo)",
+    place: "Baxter, MN",
+    when: "December 7, 2026",
+    clip: "clips/winter-arrives-ep1-still.jpg",
+    poster: "clips/winter-arrives-ep1-still-card.jpg",
+    print: "clips/winter-arrives-ep1-still-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=juKWNm7WFL4",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "december-oaks",
     title: "Last oak leaves of the year (still photo)",
     place: "Baxter, MN",
