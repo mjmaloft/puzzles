@@ -5,6 +5,30 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "december-sunrise",
+    title: "A December sunrise: red sky over the highway",
+    place: "Baxter, MN",
+    when: "December 11, 2026",
+    clip: "clips/december-sunrise.mp4",
+    poster: "clips/december-sunrise.jpg",
+    print: "clips/december-sunrise-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=uYNHfYOS5Ao",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "december-sunrise-still",
+    title: "A December sunrise over the lake (still photo)",
+    place: "Baxter, MN",
+    when: "December 11, 2026",
+    clip: "clips/december-sunrise-still.jpg",
+    poster: "clips/december-sunrise-still-card.jpg",
+    print: "clips/december-sunrise-still-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=uYNHfYOS5Ao",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "winter-arrives-ep1",
     title: "Winter Arrives, Episode 1: first ice on the lake",
     place: "Baxter, MN",
