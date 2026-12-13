@@ -5,6 +5,42 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "winter-arrives-ep2",
+    title: "Winter Arrives, Episode 2: snow and spreading ice",
+    place: "Baxter, MN",
+    when: "December 12, 2026",
+    clip: "clips/winter-arrives-ep2.mp4",
+    poster: "clips/winter-arrives-ep2.jpg",
+    print: "clips/winter-arrives-ep2-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=XlBeWoshlkc",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "winter-arrives-ep2-still",
+    title: "Winter Arrives, Episode 2 (still photo)",
+    place: "Baxter, MN",
+    when: "December 12, 2026",
+    clip: "clips/winter-arrives-ep2-still.jpg",
+    poster: "clips/winter-arrives-ep2-still-card.jpg",
+    print: "clips/winter-arrives-ep2-still-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=XlBeWoshlkc",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "first-snow-snowmen",
+    title: "First snow: the snowmen are out (still photo)",
+    place: "Baxter, MN",
+    when: "December 12, 2026",
+    clip: "clips/first-snow-snowmen.jpg",
+    poster: "clips/first-snow-snowmen-card.jpg",
+    print: "clips/first-snow-snowmen-print.jpg",
+    youtube: "https://www.youtube.com/shorts/nTCB0YYqMVk",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "december-sunrise",
     title: "A December sunrise: red sky over the highway",
     place: "Baxter, MN",
