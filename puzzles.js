@@ -5,6 +5,30 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "sleighone",
+    title: "Sleigh One: a pre-Christmas recon flight over the frozen lake",
+    place: "Baxter, MN",
+    when: "December 17, 2026",
+    clip: "clips/sleighone.mp4",
+    poster: "clips/sleighone.jpg",
+    print: "clips/sleighone-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=vrffYgbJeHo",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
+    id: "sleighone-still",
+    title: "Sleigh One: Christmas lights by the launch pad (still photo)",
+    place: "Baxter, MN",
+    when: "December 17, 2026",
+    clip: "clips/sleighone-still.jpg",
+    poster: "clips/sleighone-still-card.jpg",
+    print: "clips/sleighone-still-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=vrffYgbJeHo",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "winter-arrives-ep2",
     title: "Winter Arrives, Episode 2: snow and spreading ice",
     place: "Baxter, MN",

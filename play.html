@@ -102,6 +102,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
 </main>
 <div id="vhold"></div>
 <script src="puzzles.js"></script>
+<script src="stats.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -168,7 +169,7 @@ function setCard(){
   document.title=cur&&cur.title?cur.title+' · MJM Aloft Puzzle':'MJM Aloft Puzzle';
 }
 function openPuzzle(p){
-  cur=p;setCard();
+  cur=p;setCard();window.mjmTrack('open/'+p.id,'Opened: '+(p.title||p.id));
   st.count=String(COUNTS.includes(+p.pieces)?+p.pieces:24);st.shape=['jigsaw','rect','square'].includes(p.shape)?p.shape:'jigsaw';st.mode='move';
   info();openSetup();
   loadURL(p.clip,/\.(mp4|m4v|webm|mov)$/i.test(p.clip),p.title||'Puzzle');
@@ -219,6 +220,7 @@ function startGame(forRec){
   $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
   $('bSound').hidden=!v;if(v)$('bSound').setAttribute('aria-pressed',String(!v.muted));
   lastSec=-1;stats();dirty=true;
+  window.mjmTrack('start/'+game.pid,'Started: '+(game.title||'own photo or clip')+' ('+pieces.length+' pieces)');
   if(forRec)startRec();
 }
 
@@ -291,7 +293,7 @@ function lock(g){const G=game;g.locked=true;
   for(const p of g.pieces){p.x=p.hx;p.y=p.hy;p.locked=true;
     if(!G.noAdd)try{G.locked.addPath(p.path,new DOMMatrix([1,0,0,1,p.c*G.cw,p.r*G.ch]))}catch(e){G.noAdd=true}}
   G.lockedN+=g.pieces.length;G.order=G.order.filter(o=>!o.locked);flash(g.pieces);stats();
-  if(G.lockedN===G.pieces.length){G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();
+  if(G.lockedN===G.pieces.length){G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();window.mjmTrack('solve/'+G.pid,'Solved: '+(G.title||'own photo or clip')+' ('+G.pieces.length+' pieces)');
     $('winTxt').textContent=`${G.pieces.length} pieces in ${fmt((G.t1-G.t0)/1000)}.`+(G.v?' The clip keeps playing, so enjoy the view.':'');
     if(rec){rec.endAt=performance.now()+4000}else showWin()}}
 
