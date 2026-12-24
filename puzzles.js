@@ -5,6 +5,18 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "rice-lake-sunrise",
+    title: "Morning light on Rice Lake (still photo)",
+    place: "Brainerd, MN",
+    when: "November 28, 2026",
+    clip: "clips/rice-lake-sunrise.jpg",
+    poster: "clips/rice-lake-sunrise-card.jpg",
+    print: "clips/rice-lake-sunrise-print.jpg",
+    youtube: "https://www.youtube.com/watch?v=dGYTQVqdzcU",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "sleighone",
     title: "Sleigh One: a pre-Christmas recon flight over the frozen lake",
     place: "Baxter, MN",
