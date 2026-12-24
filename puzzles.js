@@ -46,7 +46,6 @@ window.PUZZLES = [
   },
   {
     id: "sleighone-still",
-    from: "phone",
     title: "Sleigh One: Christmas lights by the launch pad (still photo)",
     place: "Baxter, MN",
     when: "December 17, 2026",
@@ -84,7 +83,6 @@ window.PUZZLES = [
   },
   {
     id: "first-snow-snowmen",
-    from: "phone",
     title: "First snow: the snowmen are out (still photo)",
     place: "Baxter, MN",
     when: "December 12, 2026",
