@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJM Aloft Puzzles</title>
-<meta name="description" content="Drone flights over Minnesota lakes, turned into jigsaw puzzles where every piece keeps playing. From the MJM Aloft YouTube channel.">
+<meta name="description" content="Jigsaw puzzles from MJM Aloft: drone flights over Minnesota lakes with moving pieces or as stills, plus phone photos. Free, no sign-in.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, a family puzzle shelf
-   IDEA: the box lids on a game-night shelf, each lid a drone flight
-   PICTURE: the newest flight as a lid with its jigsaw cuts drawn on
+   IDEA: the box lids on a game-night shelf; pick one and play
+   PICTURE: the shelf itself, each lid with its jigsaw cuts drawn on
    COLOUR and TYPE: deep plum felt, coral accent, sky-blue focus; Fredoka titles, Nunito body
-   LAYOUT: lid and title together, then the shelf of lids, then make-your-own, then the channel */
+   LAYOUT: short title and filters, the shelf of lids, then make-your-own, then the channel */
 :root{color-scheme:dark;--bg:#1d1829;--panel:#2a2340;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--line:rgba(255,255,255,.13)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -22,49 +22,46 @@ nav .sp{flex:1}
 .btn{font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .btn:hover{border-color:rgba(255,255,255,.35)}
 .go{background:var(--acc);color:#2a1206;border-color:transparent}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(16px,4vw,48px) 0 clamp(36px,5vw,64px)}
-h1{font:600 clamp(40px,6vw,64px)/1.02 Fredoka,sans-serif;margin:0 0 16px;text-wrap:balance}
-h1 em{font-style:normal}
-.lede{color:var(--mute);max-width:34em;margin:0 0 24px;font-size:18px}
+.top{padding:clamp(12px,3vw,32px) 0 clamp(40px,5vw,64px)}
+h1{font:600 clamp(34px,5vw,54px)/1.04 Fredoka,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);max-width:38em;margin:0 0 18px;font-size:18px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .lid{position:relative;display:block;border-radius:22px;overflow:hidden;background:#15111f;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px var(--line);text-decoration:none;color:var(--ink);aspect-ratio:4/3}
 .lid img,.lid video,.lid canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .lid canvas{pointer-events:none;transition:opacity .4s}
 .lid:hover canvas{opacity:.35}
-.tag{position:absolute;left:14px;bottom:14px;right:14px;display:flex;justify-content:space-between;align-items:end;gap:10px}
-.tag b{font:600 22px/1.1 Fredoka,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.tag small{display:block;font:600 14px Nunito,sans-serif;color:#e9e2ff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.chip{background:var(--acc);color:#2a1206;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap;font-size:15px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{font:700 15px Nunito,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer}
+.seg button:hover{border-color:rgba(255,255,255,.35)}
+.seg button[aria-pressed=true]{background:#4a3d70;border-color:var(--sky)}
+.filt{margin:0 0 22px}.filt button{font-size:16px;padding:0 16px}
 .band{padding:clamp(32px,5vw,64px) 0;border-top:1px solid var(--line)}
 h2{font:600 clamp(28px,4vw,38px)/1.08 Fredoka,sans-serif;margin:0 0 8px}
 .band>.wrap>p{color:var(--mute);margin:0 0 24px;max-width:40em}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
-.shelf .lid{aspect-ratio:3/4}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:24px 20px}
+.pz{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pz .lid{aspect-ratio:16/10;border-radius:0;box-shadow:none}
+.pz .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.pz h2{font-size:21px;line-height:1.18;margin:0 0 4px}
+.pz p{margin:0;color:var(--mute);font-size:15px}
+.pz .do{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:auto}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin:0 0 26px;padding:0;list-style:none}
 .steps li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .steps b{display:block;font:600 20px/1.2 Fredoka,sans-serif;margin-bottom:4px}
 .steps span{color:var(--mute)}
 footer{padding:32px 0 48px;color:var(--mute);border-top:1px solid var(--line);font-size:15px}
 .empty{color:var(--mute)}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lid{order:-1}}
 @media(prefers-reduced-motion:reduce){.lid canvas{transition:none}}
 </style></head><body>
 <div class="wrap">
   <nav><a class="logo" href="index.html">MJM Aloft <span>Puzzles</span></a><span class="sp"></span><a class="btn" id="chan" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">YouTube channel</a></nav>
-  <section class="hero">
-    <div>
-      <h1>Solve the flight. <em>Every piece keeps moving.</em></h1>
-      <p class="lede">Each MJM Aloft drone flight over Minnesota's lakes becomes a jigsaw puzzle made from the video itself. Drag the pieces together and watch the scene come back to life, one piece at a time.</p>
-      <div class="acts"><a class="btn go" id="playNew" href="play.html">Play the newest puzzle</a><a class="btn" href="play.html">Make one from your photo</a></div>
-    </div>
-    <a class="lid" id="feat" href="play.html" aria-label="Play the newest puzzle"></a>
-  </section>
+  <main class="top">
+    <h1>Pick a picture and piece it together</h1>
+    <p class="lede">Drone flights over Minnesota's lakes, plus a few photos from my phone. On most flights you can choose moving pieces or a still picture.</p>
+    <div class="seg filt" id="filt" role="group" aria-label="Show"><button data-v="all">All</button><button data-v="drone">Drone flights</button><button data-v="phone">Phone photos</button></div>
+    <div class="shelf" id="shelf"></div>
+  </main>
 </div>
-<section class="band"><div class="wrap">
-  <h2>All the puzzles</h2>
-  <p>A new puzzle comes with each new flight. Choose 12 pieces for a quick one or 300 for a long evening.</p>
-  <div class="shelf" id="shelf"></div>
-</div></section>
 <section class="band"><div class="wrap">
   <h2>Make a puzzle from your own photo or clip</h2>
   <p>It works on phones, tablets and computers. Your files stay on your device and are never uploaded.</p>
@@ -82,13 +79,28 @@ footer{padding:32px 0 48px;color:var(--mute);border-top:1px solid var(--line);fo
 {
 const list=Array.isArray(window.PUZZLES)?window.PUZZLES:[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const href=p=>'play.html#'+encodeURIComponent(p.id);
 if(/^https:\/\//.test(window.CHANNEL_URL||'')){for(const id of['chan','chan2'])document.getElementById(id).href=window.CHANNEL_URL}
-const lid=(p,big)=>(big&&/\.(mp4|webm)$/i.test(p.clip)?`<video src="${esc(p.clip)}" poster="${esc(p.poster)}" autoplay muted loop playsinline aria-hidden="true"></video>`:`<img src="${esc(p.poster)}" alt="" loading="${big?'eager':'lazy'}">`)+`<canvas aria-hidden="true"></canvas><span class="tag"><span><b>${esc(p.title)}</b><small>${esc([p.place,p.when].filter(Boolean).join(' · '))}</small></span><span class="chip">Play</span></span>`;
-const feat=document.getElementById('feat'),shelf=document.getElementById('shelf');
-if(list.length){const p=list[0];feat.href=href(p);feat.innerHTML=lid(p,true);feat.setAttribute('aria-label','Play '+p.title);document.getElementById('playNew').href=href(p);
-  shelf.innerHTML=list.map(p=>`<a class="lid" href="${esc(href(p))}" aria-label="Play ${esc(p.title)}">${lid(p,false)}</a>`).join('')}
-else{feat.hidden=true;shelf.innerHTML='<p class="empty">The first puzzle is on its way.</p>'}
+const isVid=p=>/\.(mp4|m4v|webm|mov)$/i.test(p.clip),name=p=>String(p.title||'').replace(/ \(still photo\)$/,'');
+/* one card per flight or photo: a video and its still puzzle share a card */
+const paired=new Set(list.map(p=>p.still).filter(Boolean)),view=p=>({id:p.id,title:name(p),poster:p.poster});
+const cards=list.filter(p=>!paired.has(p.id)).map(p=>{
+  const c={from:p.from==='phone'?'phone':'drone',meta:[p.place,p.when].filter(Boolean).join(' · '),v:{}};
+  if(isVid(p)){const s=list.find(x=>x.id===p.still);c.v.move=view(p);c.v.still=s?view(s):{...view(p),id:p.id+'--still'}}else c.v.still=view(p);
+  return c});
+const shelf=document.getElementById('shelf'),filt=document.getElementById('filt');
+shelf.innerHTML=cards.map((c,i)=>{const v=c.v.move||c.v.still;return`<article class="pz" data-i="${i}" data-from="${c.from}"><a class="lid" tabindex="-1" aria-hidden="true"><img src="${esc(v.poster)}" alt="" loading="${i<3?'eager':'lazy'}"><canvas></canvas></a><div class="in"><div><h2></h2><p>${esc(c.meta)}</p></div><div class="do">${c.v.move?'<div class="seg" role="group" aria-label="Version"><button data-v="move">Moving</button><button data-v="still">Still</button></div>':'<p>Still photo</p>'}<a class="btn go play">Play</a></div></div></article>`}).join('')||'<p class="empty">The first puzzle is on its way.</p>';
+function setCard(el,k){const v=cards[el.dataset.i].v[k],u='play.html#'+encodeURIComponent(v.id),im=el.querySelector('img');
+  el.querySelector('h2').textContent=v.title;if(im.getAttribute('src')!==v.poster)im.src=v.poster;
+  for(const a of el.querySelectorAll('a'))a.href=u;el.querySelector('.play').setAttribute('aria-label','Play '+v.title+(k==='move'?', moving':', still'));
+  for(const b of el.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===k))}
+for(const el of shelf.querySelectorAll('.pz'))setCard(el,cards[el.dataset.i].v.move?'move':'still');
+shelf.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b)setCard(b.closest('.pz'),b.dataset.v)});
+/* index.html#drone and index.html#phone open with that filter on */
+function show(){const f=['drone','phone'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
+  for(const b of filt.children)b.setAttribute('aria-pressed',String(b.dataset.v===f));
+  for(const el of shelf.querySelectorAll('.pz'))el.hidden=f!=='all'&&el.dataset.from!==f}
+filt.addEventListener('click',e=>{const b=e.target.closest('button');if(b){try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v}show()}});
+addEventListener('hashchange',show);show();
 /* jigsaw cuts drawn over each lid */
 const TAB=[[.30,0],[.45,.05],[.40,.10],[.30,.20],[.40,.26],[.50,.26],[.60,.26],[.70,.20],[.60,.10],[.55,.05],[.70,0],[1,0]];
 function cuts(c){const r=c.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;const d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;

@@ -45,6 +45,8 @@ Adding a puzzle for a new video
   2. Add an entry at the TOP of the list in puzzles.js (copy the
      existing one and change id, title, place, when, clip, poster,
      youtube link, pieces, shape).
+     Phone photo: add  from: "phone".  Video with its own still puzzle:
+     add  still: "<id of the still puzzle>"  and they share one card.
   3. Re-upload the folder.
   Claude can do steps 1-2 for each new video.
 

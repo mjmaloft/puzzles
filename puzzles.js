@@ -2,8 +2,24 @@
 // id: short name used in the link (letters, numbers, hyphens), e.g. play.html#gull-lake-docks
 // clip: an H.264 MP4 (or a JPG/PNG) in the clips folder. poster: a still used on the gallery card.
 // print: optional full-quality still (same framing as the clip) used for the Download buttons.
+// from: "phone" files the puzzle under Phone photos; leave it out for drone puzzles.
+// still: id of the matching still-photo puzzle. The gallery shows the two as one card with a
+//   Moving / Still choice. A video without one offers its print picture (or poster) as the still.
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
+  {
+    id: "santa-worthy",
+    title: "Santa Worthy?",
+    place: "",
+    when: "December 24, 2026",
+    from: "phone",
+    clip: "clips/santa-worthy.jpg",
+    poster: "clips/santa-worthy-card.jpg",
+    print: "clips/santa-worthy-print.jpg",
+    youtube: "",
+    pieces: 48,
+    shape: "jigsaw"
+  },
   {
     id: "rice-lake-sunrise",
     title: "Morning light on Rice Lake (still photo)",
@@ -30,6 +46,7 @@ window.PUZZLES = [
   },
   {
     id: "sleighone-still",
+    from: "phone",
     title: "Sleigh One: Christmas lights by the launch pad (still photo)",
     place: "Baxter, MN",
     when: "December 17, 2026",
@@ -42,6 +59,7 @@ window.PUZZLES = [
   },
   {
     id: "winter-arrives-ep2",
+    still: "winter-arrives-ep2-still",
     title: "Winter Arrives, Episode 2: snow and spreading ice",
     place: "Baxter, MN",
     when: "December 12, 2026",
@@ -66,6 +84,7 @@ window.PUZZLES = [
   },
   {
     id: "first-snow-snowmen",
+    from: "phone",
     title: "First snow: the snowmen are out (still photo)",
     place: "Baxter, MN",
     when: "December 12, 2026",
@@ -78,6 +97,7 @@ window.PUZZLES = [
   },
   {
     id: "december-sunrise",
+    still: "december-sunrise-still",
     title: "A December sunrise: red sky over the highway",
     place: "Baxter, MN",
     when: "December 11, 2026",
@@ -102,6 +122,7 @@ window.PUZZLES = [
   },
   {
     id: "winter-arrives-ep1",
+    still: "winter-arrives-ep1-still",
     title: "Winter Arrives, Episode 1: first ice on the lake",
     place: "Baxter, MN",
     when: "December 7, 2026",
@@ -138,6 +159,7 @@ window.PUZZLES = [
   },
   {
     id: "rising-orbit",
+    still: "december-oaks",
     title: "A rising orbit on a December morning",
     place: "Baxter, MN",
     when: "December 6, 2026",

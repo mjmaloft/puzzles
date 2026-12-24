@@ -164,7 +164,7 @@ $('rEnd').oninput=e=>{st.end=Math.max(+e.target.value,st.start+.5);e.target.valu
 function setCard(){
   const yt=cur?safeUrl(cur.youtube):'';
   for(const id of['yt','yt2']){$(id).hidden=!yt;if(yt)$(id).href=yt}
-  if(cur){$('setupTitle').textContent=cur.title||'MJM Aloft puzzle';$('setupText').textContent=[cur.place,cur.when].filter(Boolean).join(' · ')+(cur.place||cur.when?'. ':'')+'Every piece keeps playing as you solve. Pick your pieces and shape, then start.'}
+  if(cur){$('setupTitle').textContent=cur.title||'MJM Aloft puzzle';$('setupText').textContent=[cur.place,cur.when].filter(Boolean).join(' · ')+(cur.place||cur.when?'. ':'')+(/\.(mp4|m4v|webm|mov)$/i.test(cur.clip)?'Every piece keeps playing as you solve. ':'')+'Pick your pieces and shape, then start.'}
   else{$('setupTitle').textContent='Turn a photo or clip into a puzzle';$('setupText').textContent='Use a phone photo, a drone video, or a short clip. With video, every piece keeps playing as you solve. Your own files stay on your device and are never uploaded.'}
   document.title=cur&&cur.title?cur.title+' · MJM Aloft Puzzle':'MJM Aloft Puzzle';
 }
@@ -414,7 +414,8 @@ function tick(){requestAnimationFrame(tick);if(window.PZ_OFFLINE)return;
 
 function route(){
   const id=decodeURIComponent(location.hash.slice(1));
-  const p=LIST.find(x=>x.id===id);
+  let p=LIST.find(x=>x.id===id);
+  if(!p&&id.endsWith('--still')){const m=LIST.find(x=>x.id===id.slice(0,-7));if(m)p={...m,id,clip:m.print||m.poster}}
   if(p)openPuzzle(p);else{cur=null;setCard();if(!src)openSetup()}
 }
 window.addEventListener('hashchange',route);
