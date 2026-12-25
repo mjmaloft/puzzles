@@ -66,6 +66,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
 .win .card{pointer-events:auto;text-align:center;width:min(460px,100%);margin:0 auto 8px}
 .win .row{justify-content:center;margin-top:8px}.win .row+.row{margin-top:8px}
 #recBox .row{justify-content:center}
+.overlay{z-index:3}
+#lid{position:absolute;left:10px;bottom:10px;width:clamp(120px,26vw,240px);min-height:0;padding:4px;background:#f6f1ff;border:0;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.55);cursor:grab;touch-action:none;z-index:2}
+#lid.big{width:min(560px,82vw)}#lid canvas{width:100%;display:block;border-radius:5px;pointer-events:none}
 @media(max-width:600px){h1{font-size:19px}button,.btn{padding:0 11px;font-size:14px}.card h2{font-size:26px}}
 </style></head><body>
 <header>
@@ -73,6 +76,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
   <div id="stats" hidden></div>
   <div class="tools" id="tools" hidden>
     <button id="bHint" aria-pressed="true" title="Show a faint picture on the board">Hint</button>
+    <button id="bLid" aria-pressed="false" title="Show a small copy of the finished picture">Box lid</button>
     <button id="bScatter" title="Spread loose pieces out again">Scatter</button>
     <button id="bFit" title="Zoom to fit the table">Fit</button>
     <button id="bSound" aria-pressed="false" hidden>Sound</button>
@@ -104,12 +108,16 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
       <div class="lbl">Rotate pieces</div>
       <div class="seg" id="rotate"><button data-v="off" aria-pressed="true">Off</button><button data-v="on" aria-pressed="false">On (harder)</button></div>
       <p id="rotNote" class="small" style="margin:6px 0 0" hidden>Pieces start turned every which way. Tap a piece to turn it, or press R on a keyboard. The picture may be trimmed slightly so every piece is square.</p>
+      <div class="lbl">Picture help</div>
+      <div class="seg" id="help"><button data-v="hint" aria-pressed="true">Hint on the board</button><button data-v="lid" aria-pressed="false">Box lid</button><button data-v="none" aria-pressed="false">Mystery (hardest)</button></div>
+      <p id="helpNote" class="small" style="margin:6px 0 0"></p>
       <div class="row"><button id="bCancel" hidden>Back to puzzle</button><a class="btn" id="yt" hidden target="_blank" rel="noopener">Watch the flight</a><button id="bShare" hidden>Share this puzzle</button><span class="sp"></span><button id="bStartRec" title="Lays the table out tall and records your solve for a Short">Play &amp; record</button><button class="go" id="bStart">Start puzzle</button></div>
       <p id="note" class="small" role="status" style="margin:10px 0 0"></p>
     </div>
   </div>
   <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button class="go" id="bBrag">Challenge a friend</button></div><div class="row"><button id="bDlPhoto">Download photo</button><button id="bDlKeep">Download keepsake</button></div><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn" href="index.html">More puzzles</a></div></div></div>
   <div class="overlay" id="recBox" hidden><div class="card" style="text-align:center"><h2>Your recording is ready</h2><p id="recTxt"></p><div class="row"><button id="bRecClose">Close</button><a class="btn go" id="recLink">Save video</a></div></div></div>
+  <button id="lid" hidden aria-label="The finished picture. Tap to resize, drag to move."><canvas></canvas></button>
   <div class="mini tip" id="tip" hidden role="status"></div>
   <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bMiniShare">Share</button><button id="bMiniDl">Download</button><button id="bAgain2">Play again</button></div>
 </main>
@@ -127,7 +135,7 @@ const TAB=[[0,0],[.30,0],[.45,.05],[.40,.10],[.30,.20],[.40,.26],[.50,.26],[.60,
 const D=[[-1,0],[1,0],[0,-1],[0,1]];
 const LIST=Array.isArray(window.PUZZLES)?window.PUZZLES:[];
 const RW=1080,RH=1920,RTOP=250,RBOT=210;
-const st={count:'24',shape:'jigsaw',rotate:'off',mode:'move',start:0,end:0};
+const st={count:'24',shape:'jigsaw',rotate:'off',help:'hint',mode:'move',start:0,end:0};
 let src=null,game=null,view={s:1,x:0,y:0},dirty=true,dpr=1,hint=true,drag=null,pan=null,pinch=null,lastSec=-1,cur=null,rec=null;
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 const fmtT=s=>(+s).toFixed(1)+'s';
@@ -136,14 +144,14 @@ const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
 function mark(el,v){for(const b of el.children)b.setAttribute('aria-pressed',String(b.dataset.v==v))}
 function seg(el,key,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;mark(el,st[key]);fn()})}
 $('count').innerHTML=COUNTS.map(n=>`<button data-v="${n}">${n}</button>`).join('');
-seg($('count'),'count',info);seg($('shape'),'shape',info);seg($('rotate'),'rotate',info);seg($('mode'),'mode',modeUI);
+seg($('count'),'count',info);seg($('shape'),'shape',info);seg($('rotate'),'rotate',info);seg($('help'),'help',info);seg($('mode'),'mode',modeUI);
 
 function grid(){const a=src.w/src.h,n=+st.count;
   if(st.rotate==='on'){let best=null; /* near-square cells, so a piece's outline never gives away which way is up */
     for(let rows=2;rows<=40;rows++)for(let cols=2;cols<=40;cols++){const e=Math.abs(Math.log(cols*rows/n))+1.5*Math.abs(Math.log(a*rows/cols));if(!best||e<best.e)best={e,cols,rows}}
     return{cols:best.cols,rows:best.rows}}
   const rows=Math.max(2,Math.round(Math.sqrt(n/a)));return{cols:Math.max(2,Math.round(n/rows)),rows}}
-function info(){const rot=st.rotate==='on';if(rot&&st.shape==='rect')st.shape='square';mark($('rotate'),st.rotate);$('rotNote').hidden=!rot;$('shape').querySelector('[data-v=rect]').hidden=rot;mark($('count'),st.count);mark($('shape'),st.shape);if(!src)return;const g=grid();$('oGrid').textContent=`${g.cols} × ${g.rows} = ${g.cols*g.rows}`}
+function info(){const rot=st.rotate==='on';if(rot&&st.shape==='rect')st.shape='square';mark($('rotate'),st.rotate);mark($('help'),st.help);$('helpNote').textContent={hint:'A faint copy of the picture shows where pieces go.',lid:'A small copy of the picture sits beside the puzzle, like the lid of the box.',none:'No picture at all once you start.'}[st.help];$('rotNote').hidden=!rot;$('shape').querySelector('[data-v=rect]').hidden=rot;mark($('count'),st.count);mark($('shape'),st.shape);if(!src)return;const g=grid();$('oGrid').textContent=`${g.cols} × ${g.rows} = ${g.cols*g.rows}`}
 function labels(){$('oFrame').textContent=fmtT($('rFrame').value);$('oStart').textContent=fmtT(st.start);$('oEnd').textContent=fmtT(st.end)}
 function modeUI(){mark($('mode'),st.mode);const still=st.mode==='still';$('stillopts').hidden=!still;$('moveopts').hidden=still;
   if(src&&src.kind==='video'&&still){src.el.pause();src.el.currentTime=+$('rFrame').value}labels()}
@@ -151,7 +159,7 @@ function showPreview(){if(src)$('preview').replaceChildren(src.kind==='video'?sr
 
 function setSource(s,name){
   if(src&&src.kind==='video'&&(!game||game.v!==src.el))src.el.pause();
-  src=s;$('err').textContent='';showPreview();
+  src=s;$('err').textContent='';$('preview').hidden=false;showPreview();
   if(s.kind==='video'){
     let d=s.el.duration;if(!isFinite(d)||d<=0)d=10;
     for(const r of['rFrame','rStart','rEnd'])$(r).max=d.toFixed(2);
@@ -183,15 +191,28 @@ $('rEnd').oninput=e=>{st.end=Math.max(+e.target.value,st.start+.5);e.target.valu
 /* sharing */
 let DARE=null;
 {const q=new URLSearchParams(location.search);if(q.get('via')==='share'){
-  DARE={id:decodeURIComponent(location.hash.slice(1)),n:q.get('n'),s:q.get('s'),r:q.get('r')};
+  DARE={id:decodeURIComponent(location.hash.slice(1)),n:q.get('n'),s:q.get('s'),r:q.get('r'),h:q.get('h')};
   window.mjmTrack('from-share/'+DARE.id,'Came from a shared link: '+DARE.id);
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
+/* picture help: the easiest help used at any point is what counts for the solve */
+const HELPED={hint:'',lid:', using only the box lid',none:', with no picture to go by'},EASE={hint:0,lid:1,none:2};
+function useHelp(h){const g=game;if(!g||g.done||EASE[h]>=EASE[g.help])return;g.help=h;if(g.t0)tip(h==='hint'?'This solve now counts as using the hint':'This solve now counts as using the box lid')}
+function showHint(on){hint=on;$('bHint').setAttribute('aria-pressed',String(on));if(on)useHelp('hint');dirty=true}
+function showLid(on){$('lid').hidden=!on;$('bLid').setAttribute('aria-pressed',String(on));if(on)useHelp('lid')}
+function drawLid(){const g=game,c=$('lid').firstElementChild,k=g.k,P=g.pad*k;c.width=1000;c.height=Math.round(1000*g.PH/g.PW);c.getContext('2d').drawImage(g.fc,P,P,g.PW*k,g.PH*k,0,0,c.width,c.height);g.lidOk=true}
+{const l=$('lid');let d=null;
+  const keep=(x,y)=>{const m=l.parentElement;l.style.left=Math.max(0,Math.min(m.clientWidth-l.offsetWidth,x))+'px';l.style.top=Math.max(0,Math.min(m.clientHeight-l.offsetHeight,y))+'px';l.style.bottom='auto'};
+  const big=()=>{l.classList.toggle('big');if(l.style.left)keep(l.offsetLeft,l.offsetTop)};
+  l.addEventListener('pointerdown',e=>{l.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,l:l.offsetLeft,t:l.offsetTop,moved:false}});
+  l.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;keep(d.l+dx,d.t+dy)});
+  l.addEventListener('pointercancel',()=>{d=null});l.addEventListener('pointerup',()=>{if(d&&!d.moved)big();d=null});
+  l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();big()}})}
 const plain=t=>String(t||'').replace(/ \(still photo\)$/,'');
 $('bShare').onclick=e=>{if(cur)mjmShare(e.currentTarget,{id:cur.id,title:cur.title,text:`Can you solve this one? "${plain(cur.title)}"`,url:mjmShareUrl(cur.id)})};
 function brag(e){const g=game;if(!g||!g.done)return;clearTimeout(winT);
-  const t=fmt((g.t1-g.t0)/1000),n=g.pieces.length+(g.rotate?' rotating':'')+' pieces';
+  const t=fmt((g.t1-g.t0)/1000),n=g.pieces.length+(g.rotate?' rotating':'')+' pieces'+HELPED[g.help];
   if(!g.brand)return mjmShare(e.currentTarget,{text:`I made a puzzle from my own picture and solved it in ${t} (${n}). Make one from yours:`,url:mjmShareUrl()});
-  mjmShare(e.currentTarget,{id:g.pid,title:g.title,text:`I solved "${plain(g.title)}" in ${t} (${n}). Can you beat me?`,url:mjmShareUrl(g.pid,{n:g.setN,s:g.setS,...(g.rotate?{r:1}:{})})})}
+  mjmShare(e.currentTarget,{id:g.pid,title:g.title,text:`I solved "${plain(g.title)}" in ${t} (${n}). Can you beat me?`,url:mjmShareUrl(g.pid,{n:g.setN,s:g.setS,...(g.rotate?{r:1}:{}),...(g.help!=='hint'?{h:g.help}:{})})})}
 $('bBrag').onclick=brag;$('bMiniShare').onclick=brag;
 
 function setCard(){
@@ -204,9 +225,9 @@ function setCard(){
 }
 function openPuzzle(p){
   cur=p;setCard();window.mjmTrack('open/'+p.id,'Opened: '+(p.title||p.id));
-  st.count=String(COUNTS.includes(+p.pieces)?+p.pieces:24);st.shape=['jigsaw','rect','square'].includes(p.shape)?p.shape:'jigsaw';st.mode='move';st.rotate='off';
+  st.count=String(COUNTS.includes(+p.pieces)?+p.pieces:24);st.shape=['jigsaw','rect','square'].includes(p.shape)?p.shape:'jigsaw';st.mode='move';st.rotate='off';st.help='hint';
   if(DARE&&DARE.id===p.id){ /* a friend's challenge opens with the same settings */
-    if(COUNTS.includes(+DARE.n))st.count=DARE.n;if(['jigsaw','rect','square'].includes(DARE.s))st.shape=DARE.s;if(DARE.r==='1')st.rotate='on'}
+    if(COUNTS.includes(+DARE.n))st.count=DARE.n;if(['jigsaw','rect','square'].includes(DARE.s))st.shape=DARE.s;if(DARE.r==='1')st.rotate='on';if(['lid','none'].includes(DARE.h))st.help=DARE.h}
   info();openSetup();
   loadURL(p.clip,/\.(mp4|m4v|webm|mov)$/i.test(p.clip),p.title||'Puzzle');
 }
@@ -250,8 +271,9 @@ function startGame(forRec){
   for(let i=0;i<14&&slotsFor(tw,th).length<cols*rows*.9;i++){tw*=1.07;th*=1.07}
   const ox=(tw-PW)/2,oy=(th-PH)/2,pieces=[],slots=slotsFor(tw,th);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p={r,c,path:piecePath(r,c),hx:ox+c*cw,hy:oy+r*ch,x:0,y:0,locked:false};p.g={pieces:[p],locked:false,rot:rotate?Math.floor(Math.random()*4):0};pieces.push(p)}
-  game={setN:st.count,setS:st.shape,rotate,wrongTips:0,v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle',brand:!!cur};
-  if(!v||v.readyState>=2)paint();
+  game={help:st.help,lidOk:false,setN:st.count,setS:st.shape,rotate,wrongTips:0,v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle',brand:!!cur};
+  if(!v||v.readyState>=2){paint();drawLid()}
+  $('lid').className='';$('lid').removeAttribute('style');showHint(st.help==='hint');showLid(st.help==='lid');
   scatter();fit();
   $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
   $('bSound').hidden=!v;if(v)$('bSound').setAttribute('aria-pressed',String(!v.muted));
@@ -359,8 +381,8 @@ function lock(g){const G=game;g.locked=true;
   for(const p of g.pieces){p.x=p.hx;p.y=p.hy;p.locked=true;
     if(!G.noAdd)try{G.locked.addPath(p.path,new DOMMatrix([1,0,0,1,p.c*G.cw,p.r*G.ch]))}catch(e){G.noAdd=true}}
   G.lockedN+=g.pieces.length;G.order=G.order.filter(o=>!o.locked);flash(g.pieces);stats();
-  if(G.lockedN===G.pieces.length){hideTip();G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();window.mjmTrack('solve/'+G.pid,'Solved: '+(G.title||'own photo or clip')+' ('+G.pieces.length+' pieces'+(G.rotate?', rotating':'')+')');
-    $('winTxt').textContent=`${G.pieces.length} pieces in ${fmt((G.t1-G.t0)/1000)}${G.rotate?', with rotating pieces ↻':''}.`+(G.v?' The clip keeps playing, so enjoy the view.':'');
+  if(G.lockedN===G.pieces.length){hideTip();$('lid').hidden=true;G.done=true;G.t1=performance.now();if(!G.t0)G.t0=G.t1;stats();window.mjmTrack('solve/'+G.pid,'Solved: '+(G.title||'own photo or clip')+' ('+G.pieces.length+' pieces'+(G.rotate?', rotating':'')+')');
+    $('winTxt').textContent=`${G.pieces.length} pieces in ${fmt((G.t1-G.t0)/1000)}${G.rotate?', with rotating pieces ↻':''}${HELPED[G.help]}.`+(G.v?' The clip keeps playing, so enjoy the view.':'');
     if(rec){rec.endAt=performance.now()+4000}else showWin()}}
 
 const ptrs=new Map();let hover=null;
@@ -423,7 +445,7 @@ function stopRec(discard){const r=rec;if(!r)return;rec=null;r.discard=!!discard;
 $('bRec').onclick=()=>rec?stopRec(false):startRec();
 $('bRecClose').onclick=()=>{$('recBox').hidden=true};
 
-function openSetup(){hideWin();$('setup').hidden=false;$('bCancel').hidden=!game;showPreview()}
+function openSetup(){hideWin();$('setup').hidden=false;$('bCancel').hidden=!game;$('preview').hidden=!!(game&&!game.done&&game.help==='none');showPreview()}
 let winT=0;
 function zoomBoard(){const b=cv.getBoundingClientRect(),g=game;if(!g)return;const s=Math.min(b.width/(g.PW*1.06),b.height/(g.PH*1.06));view={s,x:b.width/2-(g.ox+g.PW/2)*s,y:b.height/2-(g.oy+g.PH/2)*s};dirty=true}
 function showWin(){zoomBoard();clearTimeout(winT);$('winMini').hidden=true;$('win').hidden=false;winT=setTimeout(miniWin,5000)}
@@ -463,7 +485,7 @@ $('bStart').onclick=()=>startGame(false);$('bStartRec').onclick=()=>startGame(tr
 $('bCancel').onclick=()=>{$('setup').hidden=true;if(game&&game.done)miniWin()};
 $('bNew').onclick=openSetup;
 $('bAgain').onclick=()=>startGame(false);
-$('bHint').onclick=e=>{hint=!hint;e.currentTarget.setAttribute('aria-pressed',String(hint));dirty=true};
+$('bHint').onclick=()=>{if(game&&!game.done)showHint(!hint)};$('bLid').onclick=()=>{if(game&&!game.done)showLid($('lid').hidden)};
 $('bScatter').onclick=scatter;$('bFit').onclick=()=>game&&fit();
 $('bSound').onclick=e=>{const v=game&&game.v;if(!v)return;v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});e.currentTarget.setAttribute('aria-pressed',String(!v.muted))};
 
@@ -474,7 +496,7 @@ function tick(){requestAnimationFrame(tick);if(window.PZ_OFFLINE)return;
   const G=game;
   if(G){
     if(G.v&&!(open&&src&&src.el===G.v))loopCheck(G.v,G.start,G.end);
-    if(G.v&&G.v.readyState>=2){G.paint();dirty=true}
+    if(G.v&&G.v.readyState>=2){G.paint();if(!G.lidOk)drawLid();dirty=true}
     if(G.rotate&&!G.done)for(const p of G.pieces){const g=p.g;if(p.locked||g.pieces[0]!==p)continue;
       if(g.spin){dirty=true;if(now-g.spin.t>=SPIN){g.spin=null;if(!drag||drag.g!==g)drop(g)}}
       if(g.wig){dirty=true;if(now-g.wig>=WIG)g.wig=0}}
