@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJM Aloft Puzzles</title>
 <meta name="description" content="Jigsaw puzzles from MJM Aloft: drone flights over Minnesota lakes with moving pieces or as stills, plus phone photos. Free, no sign-in.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MJM Aloft Puzzles">
+<meta property="og:title" content="MJM Aloft Puzzles">
+<meta property="og:description" content="Solve the flight. Every piece keeps moving. Free drone puzzles over Minnesota lakes, no sign-in.">
+<meta property="og:url" content="https://mjmaloft.github.io/puzzles/">
+<meta property="og:image" content="https://mjmaloft.github.io/puzzles/s/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A lake at sunrise from the air, cut into jigsaw pieces">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +61,7 @@ footer{padding:32px 0 48px;color:var(--mute);border-top:1px solid var(--line);fo
 @media(prefers-reduced-motion:reduce){.lid canvas{transition:none}}
 </style></head><body>
 <div class="wrap">
-  <nav><a class="logo" href="index.html">MJM Aloft <span>Puzzles</span></a><span class="sp"></span><a class="btn" id="chan" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">YouTube channel</a></nav>
+  <nav><a class="logo" href="index.html">MJM Aloft <span>Puzzles</span></a><span class="sp"></span><span class="acts"><button class="btn" id="bShare">Share</button><a class="btn" id="chan" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">YouTube channel</a></span></nav>
   <main class="top">
     <h1>Pick a picture and piece it together</h1>
     <p class="lede">Drone flights over Minnesota's lakes, plus the occasional photo from my phone. On most flights you can choose moving pieces or a still picture.</p>
@@ -75,11 +82,14 @@ footer{padding:32px 0 48px;color:var(--mute);border-top:1px solid var(--line);fo
 <footer><div class="wrap">Puzzles from the <a id="chan2" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCEyMBr1DmcdjHYOBZaK-IaA">MJM Aloft</a> YouTube channel, exploring Minnesota (and beyond) from above.</div></footer>
 <script src="puzzles.js"></script>
 <script src="stats.js"></script>
+<script src="s/pages.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const list=Array.isArray(window.PUZZLES)?window.PUZZLES:[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(/^https:\/\//.test(window.CHANNEL_URL||'')){for(const id of['chan','chan2'])document.getElementById(id).href=window.CHANNEL_URL}
+document.getElementById('bShare').onclick=e=>mjmShare(e.currentTarget,{text:'Free jigsaw puzzles made from drone flights over Minnesota lakes. The pieces keep moving while you solve!',url:mjmShareUrl()});
 const isVid=p=>/\.(mp4|m4v|webm|mov)$/i.test(p.clip),name=p=>String(p.title||'').replace(/ \(still photo\)$/,'');
 /* one card per flight or photo: a video and its still puzzle share a card */
 const paired=new Set(list.map(p=>p.still).filter(Boolean)),view=p=>({id:p.id,title:name(p),poster:p.poster});

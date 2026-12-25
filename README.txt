@@ -52,7 +52,10 @@ Adding a puzzle for a new video
      youtube link, pieces, shape).
      Phone photo: add  from: "phone".  Video with its own still puzzle:
      add  still: "<id of the still puzzle>"  and they share one card.
-  3. Re-upload the folder.
+  3. Run  python3 tools/make_share.py  to make the puzzle's share page
+     and preview picture (the s folder). Without it, sharing still works
+     but the link shows the general site picture.
+  4. Re-upload the folder.
   Claude can do steps 1-2 for each new video.
 
 Linking from YouTube

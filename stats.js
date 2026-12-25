@@ -1,9 +1,11 @@
 // MJM Aloft puzzle usage counter (GoatCounter: free, no cookies, no personal data).
 // Dashboard: https://<code>.goatcounter.com  (sign in there to see the numbers)
-// Counts page views plus three events per puzzle:
+// Counts page views plus these events per puzzle:
 //   open/<id>   someone opened the puzzle page
 //   start/<id>  they pressed Start (or Play & record)
 //   solve/<id>  they finished it
+//   share/<id>       someone pressed Share (share/site is the front page)
+//   from-share/<id>  someone arrived from a shared link
 // Your-own-photo puzzles show up as start/my-puzzle and solve/my-puzzle.
 // Set the code to "" to switch counting off.
 window.MJM_STATS_CODE = "mjmaloft";

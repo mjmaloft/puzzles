@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJM Aloft Puzzle</title>
 <meta name="description" content="Solve a drone flight from MJM Aloft as a jigsaw puzzle where every piece keeps playing.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MJM Aloft Puzzles">
+<meta property="og:title" content="MJM Aloft Puzzles">
+<meta property="og:description" content="Solve the flight. Every piece keeps moving. Free drone puzzles over Minnesota lakes, no sign-in.">
+<meta property="og:url" content="https://mjmaloft.github.io/puzzles/play.html">
+<meta property="og:image" content="https://mjmaloft.github.io/puzzles/s/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A lake at sunrise from the air, cut into jigsaw pieces">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +58,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
 .win .card{position:relative}
 .x{position:absolute;top:8px;right:8px;min-height:40px;width:40px;padding:0;font-size:22px;line-height:1}
 .mini{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(40,32,62,.94);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;font-weight:700;z-index:3;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 20px)}
+#winMini{flex-wrap:wrap;justify-content:center;width:max-content;border-radius:24px;padding:4px 8px}#winMini span{padding:0 6px}
 .mini[hidden]{display:none}.mini button{min-height:38px;border-radius:999px}
 .tip{padding:9px 18px;pointer-events:none;white-space:normal;text-align:center;width:max-content}
 #vhold{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
@@ -96,18 +104,20 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
       <div class="lbl">Rotate pieces</div>
       <div class="seg" id="rotate"><button data-v="off" aria-pressed="true">Off</button><button data-v="on" aria-pressed="false">On (harder)</button></div>
       <p id="rotNote" class="small" style="margin:6px 0 0" hidden>Pieces start turned every which way. Tap a piece to turn it, or press R on a keyboard. The picture may be trimmed slightly so every piece is square.</p>
-      <div class="row"><button id="bCancel" hidden>Back to puzzle</button><a class="btn" id="yt" hidden target="_blank" rel="noopener">Watch the flight</a><span class="sp"></span><button id="bStartRec" title="Lays the table out tall and records your solve for a Short">Play &amp; record</button><button class="go" id="bStart">Start puzzle</button></div>
+      <div class="row"><button id="bCancel" hidden>Back to puzzle</button><a class="btn" id="yt" hidden target="_blank" rel="noopener">Watch the flight</a><button id="bShare" hidden>Share this puzzle</button><span class="sp"></span><button id="bStartRec" title="Lays the table out tall and records your solve for a Short">Play &amp; record</button><button class="go" id="bStart">Start puzzle</button></div>
       <p id="note" class="small" role="status" style="margin:10px 0 0"></p>
     </div>
   </div>
-  <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button id="bDlPhoto">Download photo</button><button id="bDlKeep">Download keepsake</button></div><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn go" href="index.html">More puzzles</a></div></div></div>
+  <div class="overlay win" id="win" hidden><div class="card"><button class="x" id="bWinX" aria-label="Close">&times;</button><h2>Puzzle solved!</h2><p id="winTxt"></p><div class="row"><button class="go" id="bBrag">Challenge a friend</button></div><div class="row"><button id="bDlPhoto">Download photo</button><button id="bDlKeep">Download keepsake</button></div><div class="row"><button id="bAgain">Play again</button><a class="btn" id="yt2" hidden target="_blank" rel="noopener">Watch the flight</a><a class="btn" href="index.html">More puzzles</a></div></div></div>
   <div class="overlay" id="recBox" hidden><div class="card" style="text-align:center"><h2>Your recording is ready</h2><p id="recTxt"></p><div class="row"><button id="bRecClose">Close</button><a class="btn go" id="recLink">Save video</a></div></div></div>
   <div class="mini tip" id="tip" hidden role="status"></div>
-  <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bMiniDl">Download</button><button id="bAgain2">Play again</button></div>
+  <div class="mini" id="winMini" hidden role="status"><span id="miniTxt"></span><button id="bMiniShare">Share</button><button id="bMiniDl">Download</button><button id="bAgain2">Play again</button></div>
 </main>
 <div id="vhold"></div>
 <script src="puzzles.js"></script>
 <script src="stats.js"></script>
+<script src="s/pages.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -170,9 +180,24 @@ $('rFrame').oninput=e=>{if(src&&src.kind==='video')src.el.currentTime=+e.target.
 $('rStart').oninput=e=>{st.start=Math.max(0,Math.min(+e.target.value,st.end-.5));e.target.value=st.start;if(src)src.el.currentTime=st.start;labels()};
 $('rEnd').oninput=e=>{st.end=Math.max(+e.target.value,st.start+.5);e.target.value=st.end;labels()};
 
+/* sharing */
+let DARE=null;
+{const q=new URLSearchParams(location.search);if(q.get('via')==='share'){
+  DARE={id:decodeURIComponent(location.hash.slice(1)),n:q.get('n'),s:q.get('s'),r:q.get('r')};
+  window.mjmTrack('from-share/'+DARE.id,'Came from a shared link: '+DARE.id);
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
+const plain=t=>String(t||'').replace(/ \(still photo\)$/,'');
+$('bShare').onclick=e=>{if(cur)mjmShare(e.currentTarget,{id:cur.id,title:cur.title,text:`Can you solve this one? "${plain(cur.title)}"`,url:mjmShareUrl(cur.id)})};
+function brag(e){const g=game;if(!g||!g.done)return;clearTimeout(winT);
+  const t=fmt((g.t1-g.t0)/1000),n=g.pieces.length+(g.rotate?' rotating':'')+' pieces';
+  if(!g.brand)return mjmShare(e.currentTarget,{text:`I made a puzzle from my own picture and solved it in ${t} (${n}). Make one from yours:`,url:mjmShareUrl()});
+  mjmShare(e.currentTarget,{id:g.pid,title:g.title,text:`I solved "${plain(g.title)}" in ${t} (${n}). Can you beat me?`,url:mjmShareUrl(g.pid,{n:g.setN,s:g.setS,...(g.rotate?{r:1}:{})})})}
+$('bBrag').onclick=brag;$('bMiniShare').onclick=brag;
+
 function setCard(){
   const yt=cur?safeUrl(cur.youtube):'';
   for(const id of['yt','yt2']){$(id).hidden=!yt;if(yt)$(id).href=yt}
+  $('bShare').hidden=!cur;
   if(cur){$('setupTitle').textContent=cur.title||'MJM Aloft puzzle';$('setupText').textContent=[cur.place,cur.when].filter(Boolean).join(' · ')+(cur.place||cur.when?'. ':'')+(/\.(mp4|m4v|webm|mov)$/i.test(cur.clip)?'Every piece keeps playing as you solve. ':'')+'Pick your pieces and shape, then start.'}
   else{$('setupTitle').textContent='Turn a photo or clip into a puzzle';$('setupText').textContent='Use a phone photo, a drone video, or a short clip. With video, every piece keeps playing as you solve. Your own files stay on your device and are never uploaded.'}
   document.title=cur&&cur.title?cur.title+' · MJM Aloft Puzzle':'MJM Aloft Puzzle';
@@ -180,6 +205,8 @@ function setCard(){
 function openPuzzle(p){
   cur=p;setCard();window.mjmTrack('open/'+p.id,'Opened: '+(p.title||p.id));
   st.count=String(COUNTS.includes(+p.pieces)?+p.pieces:24);st.shape=['jigsaw','rect','square'].includes(p.shape)?p.shape:'jigsaw';st.mode='move';st.rotate='off';
+  if(DARE&&DARE.id===p.id){ /* a friend's challenge opens with the same settings */
+    if(COUNTS.includes(+DARE.n))st.count=DARE.n;if(['jigsaw','rect','square'].includes(DARE.s))st.shape=DARE.s;if(DARE.r==='1')st.rotate='on'}
   info();openSetup();
   loadURL(p.clip,/\.(mp4|m4v|webm|mov)$/i.test(p.clip),p.title||'Puzzle');
 }
@@ -223,7 +250,7 @@ function startGame(forRec){
   for(let i=0;i<14&&slotsFor(tw,th).length<cols*rows*.9;i++){tw*=1.07;th*=1.07}
   const ox=(tw-PW)/2,oy=(th-PH)/2,pieces=[],slots=slotsFor(tw,th);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p={r,c,path:piecePath(r,c),hx:ox+c*cw,hy:oy+r*ch,x:0,y:0,locked:false};p.g={pieces:[p],locked:false,rot:rotate?Math.floor(Math.random()*4):0};pieces.push(p)}
-  game={rotate,wrongTips:0,v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle',brand:!!cur};
+  game={setN:st.count,setS:st.shape,rotate,wrongTips:0,v,start:st.start,end:st.end,cols,rows,cw,ch,S,pad,k,fc,paint,PW,PH,ox,oy,tw,th,pieces,slots,order:pieces.slice(),locked:new Path2D(),lockedN:0,t0:0,t1:0,done:false,flashes:[],noAdd:false,title:cur&&cur.title||'',srcEl:v||s.el,crop,sw:s.w,sh:s.h,print:cur&&typeof cur.print==='string'?cur.print:'',place:cur&&cur.place||'',pid:cur&&cur.id||'my-puzzle',brand:!!cur};
   if(!v||v.readyState>=2)paint();
   scatter();fit();
   $('setup').hidden=true;hideWin();$('tools').hidden=false;$('stats').hidden=false;
