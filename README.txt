@@ -18,6 +18,11 @@ The puzzle player also has a Record button and a "Play & record"
 option that saves a vertical 1080x1920 video of the solve for Shorts
 (works best in Chrome or Edge on a computer).
 
+"Rotate pieces" on the setup card (off by default) starts every piece
+turned at random. Tap or click turns a piece a quarter turn; R and
+Shift+R do the same on a keyboard. Pieces only lock when upright, and
+wiggle when they are in the right spot but turned the wrong way.
+
 Putting it online (pick one, both are free)
 -------------------------------------------
 Option A - Netlify Drop (fastest, about 2 minutes)
