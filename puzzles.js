@@ -8,6 +8,18 @@
 // youtube: link to the full flight on YouTube (leave "" to hide the button).
 window.PUZZLES = [
   {
+    id: "baxter-water-tower",
+    title: "Christmas Day over Baxter: the water tower (still photo)",
+    place: "Baxter, MN",
+    when: "December 25, 2026",
+    clip: "clips/baxter-water-tower.jpg",
+    poster: "clips/baxter-water-tower-card.jpg",
+    print: "clips/baxter-water-tower-print.jpg",
+    youtube: "",
+    pieces: 48,
+    shape: "jigsaw"
+  },
+  {
     id: "santa-worthy",
     title: "Santa Worthy?",
     place: "",
